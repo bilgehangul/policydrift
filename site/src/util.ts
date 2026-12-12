@@ -32,6 +32,14 @@ export function coverageText(flag: string): string | null {
   return `Partial history: ${parts.join("; ")}. Changes outside that window are not visible here.`;
 }
 
+import LOGOS from "./logos.json";
+/** Logo tile (self-hosted Simple Icons SVG) or a monogram fallback. */
+export function logoTile(id: string, name: string, size = 46): string {
+  const has = (LOGOS as Record<string, unknown>)[id];
+  const inner = has ? `<img src="${import.meta.env.BASE_URL}logos/${id}.svg" alt="" loading="lazy" width="${size}" height="${size}">` : esc(monogram(name));
+  return `<div class="monogram" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.46)}px" aria-hidden="true">${inner}</div>`;
+}
+
 export function monogram(name: string): string {
   const w = name.replace(/\(.*?\)/g, "").trim().split(/[\s/]+/);
   return (w[0][0] + (w[1]?.[0] ?? "")).toUpperCase();

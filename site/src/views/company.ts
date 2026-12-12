@@ -3,7 +3,7 @@ import type { CompanyDetail, DocType, DocumentDetail, Impact } from "../types";
 import { CATEGORY_LABELS } from "../types";
 import { timelineChart, segmentedBar, wireTips } from "../components/charts";
 import { changeCard, stampHTML } from "../components/card";
-import { DOC_LABEL, IMPACT_LABEL, coverageText, esc, fmtDate, fmtInt, fmtMinutes, fmtMonth, fmtPct, monogram, signedPct } from "../util";
+import { DOC_LABEL, IMPACT_LABEL, coverageText, esc, fmtDate, fmtInt, fmtMinutes, fmtMonth, fmtPct, logoTile, signedPct } from "../util";
 
 type Tab = "timeline" | "changes";
 interface State { doc: DocType; tab: Tab; v: number | null; impact: Impact | "all"; cat: string; focus?: string }
@@ -36,7 +36,7 @@ export async function companyView(root: HTMLElement, id: string, params: URLSear
     <header class="co-head">
       <div class="crumbs"><a href="#/services">All services</a> / ${esc(co.sector)}</div>
       <div style="display:flex;gap:16px;align-items:center">
-        <div class="monogram" style="width:56px;height:56px;font-size:22px" aria-hidden="true">${esc(monogram(co.name))}</div>
+        ${logoTile(co.id, co.name, 64)}
         <div><p class="kicker" style="margin-bottom:6px">${esc(co.sector)}</p><h1 style="font-size:clamp(32px,4.6vw,48px)">${esc(co.name)}</h1></div>
       </div>
       <div style="max-width:520px;margin-top:22px">${segmentedBar(allImpact, { tall: true, label: `${co.name}: all substantive changes` })}

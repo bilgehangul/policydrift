@@ -1,5 +1,5 @@
 import { loadHighlights, loadIndex, loadSummary, loadCompany } from "../data";
-import { spotTheCatch, ticker } from "../components/game";
+import { spotTheCatch } from "../components/game";
 import type { ChangeCard, CompanyDetail, DocType } from "../types";
 import { CATEGORY_LABELS } from "../types";
 import { barList, columnChart, heatmap, segmentedBar, wireTips } from "../components/charts";
@@ -16,7 +16,7 @@ export async function homeView(root: HTMLElement) {
   const cells = new Map(s.heatmap.map((h) => [`${h.company_id}|${h.year}`, h.n]));
   const heatRows = [...idx].sort((a, b) => b.n_changes - a.n_changes).map((c) => ({ id: c.id, name: c.name }));
 
-  root.innerHTML = `${ticker(hl)}
+  root.innerHTML = `
   <section class="hero"><div class="wrap">
     <p class="kicker">Policy Drift · ${s.scope === "pilot" ? "Pilot study" : "Investigation"}</p>
     <h1>The fine print keeps moving. We tracked where it went.</h1>

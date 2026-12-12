@@ -1,6 +1,6 @@
 import { loadIndex } from "../data";
 import { segmentedBar } from "../components/charts";
-import { esc, monogram, signedPct } from "../util";
+import { esc, logoTile, signedPct } from "../util";
 
 export async function servicesView(root: HTMLElement) {
   const idx = await loadIndex();
@@ -30,7 +30,7 @@ export async function servicesView(root: HTMLElement) {
       const versions = c.docs.reduce((a, d) => a + d.n_versions, 0);
       const flagged = c.docs.some((d) => d.coverage_flag !== "ok");
       return `<a class="svc" href="#/s/${esc(c.id)}">
-        <div class="svc-top"><div class="monogram" aria-hidden="true">${esc(monogram(c.name))}</div>
+        <div class="svc-top">${logoTile(c.id, c.name)}
           <div><div class="svc-name">${esc(c.name)}</div><div class="svc-sector">${esc(c.sector)}</div></div></div>
         <div class="svc-meta"><span>${versions} versions<br>${c.n_changes} changes rated</span>${growth !== null ? `<span style="text-align:right"><span class="svc-growth">${signedPct(growth)}</span><br>privacy policy length</span>` : ""}</div>
         ${segmentedBar(c.impact, { tall: false, label: `${c.name} changes` })}
