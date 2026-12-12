@@ -5,9 +5,9 @@
 | Stage A: scaffold + data-collection code | ✅ built, 31 offline tests passing |
 | 🛑 Checkpoint 1: data-side code review | ✅ approved (11,118 monthly snapshots across 118 docs) |
 | Stage B: pilot fetch/extract/version (Google, Meta, Zoom, Xfinity, Anthropic) | ✅ 1,055/1,056 snapshots fetched, extracted, versioned |
-| 🛑 Checkpoint 2 | ⏳ report in `results/checkpoint2_report.md`; waiting for user review |
-| Stage C: LLM layer (pilot) | not started |
-| 🛑 Checkpoint 3 | — |
+| 🛑 Checkpoint 2 | ✅ approved (yearly sampling) |
+| Stage C: LLM layer (pilot) | ✅ 73 pairs / 778 hunks; `results/checkpoint3_report.md` |
+| 🛑 Checkpoint 3 | ⏳ waiting for user review |
 | Stage D: site | 🟡 built early on sample data (Redline design, see below) |
 | Stage E: full run | not started |
 | Stage F: publish | not started |
@@ -41,6 +41,13 @@
 - **Hard-wrapped HTML** (Xfinity) is unwrapped in `normalize`, so reflowed text doesn't look like a rewrite (Xfinity terms 2018→19: 66% → 13% changed).
 - **`same_stated_date` flag:** consecutive versions with the same stated effective date but different text: either a silent edit or a page-format change (e.g. Meta 2025 mobile page with expanded sections). Kept and flagged; the LLM step classifies.
 
+## Decisions made (Stage C)
+
+- **Gateway shape:** Anthropic Messages API at `<APIM_BASE_URL>/anthropic/v1/messages`, key in `x-api-key` (the SDK must be given the header explicitly). `scripts/probe_apim.py`.
+- **Sonnet 5.5 constraints:** `temperature` is rejected and thinking can't be disabled → `thinking: between_tools`, effort medium, JSON-schema structured output. Deviation from spec's "temperature 0".
+- **Throughput:** 10 keys reached ~215k tokens/min, then the Azure backend's circuit breaker returned 503s; the gateway header reports a 250k TPM limit keyed on the model. Capacity looks shared across keys; on 503 the whole pool pauses.
+- **Grounding:** rapidfuzz partial_ratio ≥ 90 against the hunk's own old/new sentences.
+
 ## Site decisions (user-driven)
 
 - Editorial "Redline" newspaper design; service page tabs Timeline + diff / Change cards; built directly (no prototype).
@@ -63,3 +70,4 @@
 - 2026-12-12: 10 APIM keys added to `.env`; commits/pushes authorized.
 - 2026-12-12: UI is a priority: editorial tone, tabbed service page, real site. Then: less "AI-generated" look → newspaper fonts, interactive; then: no NYT-like font, red highlight not strike-through, no sliding banner, add logos.
 - 2026-12-12: Use only the latest snapshot of each year (monthly was too much).
+- 2026-12-12: Checkpoint 2 approved (go): full yearly fetch + pilot LLM run.
