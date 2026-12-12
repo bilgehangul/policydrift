@@ -60,3 +60,25 @@ def test_cdx_uses_cache_offline(tmp_path):
     p.write_text(json.dumps(params_rows))
     assert c.cdx("https://e.com/p") == params_rows
     assert c.requests_made == 0
+
+
+def test_rate_limiter_is_global_across_threads():
+    import threading, time
+    rl = RateLimiter(0.05)
+    stamps = []
+    def w():
+        for _ in range(3):
+            rl.wait(); stamps.append(time.monotonic())
+    ts = [threading.Thread(target=w) for _ in range(4)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    stamps.sort()
+    gaps = [b - a for a, b in zip(stamps, stamps[1:])]
+    assert min(gaps) >= 0.045
+
+
+def test_penalize_pauses_everyone():
+    import time
+    rl = RateLimiter(0.01)
+    rl.wait(); rl.penalize(0.2)
+    t0 = time.monotonic(); rl.wait()
+    assert time.monotonic() - t0 >= 0.15

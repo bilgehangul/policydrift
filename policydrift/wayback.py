@@ -37,6 +37,11 @@ class RateLimiter:
                 time.sleep(delay)
             self._last = time.monotonic()
 
+    def penalize(self, seconds: float) -> None:
+        """Pause ALL workers (used on 429/503 so concurrency never hammers the archive)."""
+        with self._lock:
+            self._last = max(self._last, time.monotonic() + seconds - self.min_interval)
+
 
 class WaybackError(RuntimeError):
     pass
@@ -66,6 +71,7 @@ class WaybackClient:
         self.max_retries = max_retries
         self.offline = offline
         self.requests_made = 0
+        self._count_lock = threading.Lock()
         self._http = httpx.Client(
             headers={"User-Agent": user_agent or settings.user_agent},
             timeout=httpx.Timeout(90.0, connect=30.0),
@@ -79,7 +85,8 @@ class WaybackClient:
         last_exc: Exception | None = None
         for attempt in range(self.max_retries):
             self.limiter.wait()
-            self.requests_made += 1
+            with self._count_lock:
+                self.requests_made += 1
             try:
                 r = self._http.get(url, params=params)
             except (httpx.TimeoutException, httpx.TransportError) as e:
@@ -88,6 +95,8 @@ class WaybackClient:
                 continue
             if r.status_code in (429, 500, 502, 503, 504):
                 last_exc = WaybackError(f"HTTP {r.status_code} for {url}")
+                if r.status_code in (429, 503):
+                    self.limiter.penalize(10.0 * (attempt + 1))
                 self._backoff(attempt, r.headers.get("Retry-After"))
                 continue
             return r
@@ -143,7 +152,9 @@ class WaybackClient:
         if r.status_code != 200:
             raise WaybackError(f"snapshot HTTP {r.status_code}: {snap.archive_url}")
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(gzip.compress(r.content))
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(gzip.compress(r.content))
+        tmp.replace(path)  # atomic: an interrupted run never leaves a half-written file
         return r.content
 
     def close(self) -> None:

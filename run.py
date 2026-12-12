@@ -39,9 +39,10 @@ def estimate_fetch(df: pd.DataFrame) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["discover", "fetch", "versions", "estimate-fetch"])
+    ap.add_argument("command", choices=["discover", "fetch", "versions", "report", "estimate-fetch"])
     ap.add_argument("--pilot", action="store_true", help="pilot companies only")
     ap.add_argument("--companies", nargs="*", help="company ids from companies.yaml")
+    ap.add_argument("--workers", type=int, default=4, help="concurrent fetches (global rate cap still applies)")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
     _setup_logging(args.verbose)
@@ -57,6 +58,13 @@ def main(argv: list[str] | None = None) -> int:
         print(estimate_fetch(df))
         return 0
 
+    if args.command == "report":
+        from policydrift.report import build
+        out = settings.results_dir / "checkpoint2_report.md"
+        build([d.doc_id for d in docs if not d.same_as], out)
+        print(f"wrote {out}")
+        return 0
+
     from policydrift import pipeline
     client = WaybackClient()
     try:
@@ -66,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
                   .to_string(index=False))
             print(estimate_fetch(df))
         elif args.command == "fetch":
-            print(pipeline.fetch(docs, client))
+            print(pipeline.fetch(docs, client, workers=args.workers))
         elif args.command == "versions":
             vdf, xdf, sdf = pipeline.versions(docs, client)
             print(vdf.groupby("doc_id").size().rename("n_versions").to_string())

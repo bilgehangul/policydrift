@@ -100,16 +100,34 @@ def load_plan(doc_id: str) -> list[Snapshot]:
 
 
 # ---------------- fetch ----------------
-def fetch(docs: list[Doc], client: WaybackClient) -> dict[str, int]:
-    stats = {"fetched_or_cached": 0, "failed": 0}
-    for doc in [d for d in docs if not d.same_as]:
-        snaps = load_plan(doc.doc_id)
-        for s in tqdm(snaps, desc=f"fetch {doc.doc_id}", unit="snap", leave=False):
+def fetch(docs: list[Doc], client: WaybackClient, workers: int = 4) -> dict[str, int]:
+    """Download planned snapshots. Several requests in flight to hide archive latency,
+    but the shared RateLimiter still caps the global rate (default 1 req/s)."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    todo = [(d.doc_id, s) for d in docs if not d.same_as for s in load_plan(d.doc_id)]
+    stats = {"cached": 0, "fetched": 0, "failed": 0}
+    pending = []
+    for doc_id, s in todo:
+        if client.raw_path(doc_id, s.timestamp).exists():
+            stats["cached"] += 1
+        else:
+            pending.append((doc_id, s))
+
+    def job(item):
+        doc_id, s = item
+        client.fetch(doc_id, s)
+        return item
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(job, it): it for it in pending}
+        for f in tqdm(as_completed(futs), total=len(futs), desc="fetch", unit="snap"):
+            doc_id, s = futs[f]
             try:
-                client.fetch(doc.doc_id, s)
-                stats["fetched_or_cached"] += 1
-            except WaybackError as e:
-                log.error("fetch failed %s %s: %s", doc.doc_id, s.timestamp, e)
+                f.result()
+                stats["fetched"] += 1
+            except Exception as e:  # keep going; failures are logged and retried on the next run
+                log.error("fetch failed %s %s: %s", doc_id, s.timestamp, e)
                 stats["failed"] += 1
     return stats
 
