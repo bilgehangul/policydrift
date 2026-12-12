@@ -43,7 +43,12 @@ def test_revert_flagged():
     b = BASE + " Extra paragraph about advertising partners and data sharing."
     s = [snap("20200101000000", BASE), snap("20200201000000", b), snap("20200301000000", BASE)]
     vs, _ = build_versions(s, noise_threshold=0.005)
-    assert len(vs) == 3 and vs[2].reverts_to == 0
+    assert len(vs) == 1 and vs[0].n_noise_merged == 1   # short-lived flicker folded
+    s4 = s[:2] + [snap("20200215000000", b)] + s[2:]     # B lasts 2 snaps -> still flicker
+    assert len(build_versions(s4)[0]) == 1
+    s5 = s[:2] + [snap(f"2020021{i}000000", b) for i in range(3)] + s[2:]  # B lasts 4 snaps -> real
+    vs5, _ = build_versions(s5)
+    assert len(vs5) == 3 and vs5[2].reverts_to == 0
 
 
 def test_sensitivity_monotonic():

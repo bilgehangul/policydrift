@@ -10,7 +10,7 @@ import trafilatura
 from bs4 import BeautifulSoup, UnicodeDammit
 
 from .config import settings
-from .textutils import DATE_LINE_RE, MONTHS, english_ratio, normalize, strip_date_lines, words
+from .textutils import DATE_LINE_RE, MONTHS, core_text, english_ratio, normalize, strip_date_lines, words
 
 log = logging.getLogger(__name__)
 logging.getLogger("trafilatura").setLevel(logging.ERROR)
@@ -84,7 +84,7 @@ def extract_main_text(html: str, url: str | None = None) -> tuple[str, str]:
     """Return (raw_text, method). Trafilatura first (markdown keeps headings), readability fallback."""
     txt = trafilatura.extract(
         html, url=url, output_format="markdown", include_comments=False, include_tables=True,
-        include_links=False, include_images=False, favor_recall=True, deduplicate=True,
+        include_links=False, include_images=False, favor_recall=True, deduplicate=False,
     ) or ""
     method = "trafilatura"
     rb = ""
@@ -148,7 +148,7 @@ def extract(raw: bytes | str, url: str | None = None) -> Extracted:
     html = raw if isinstance(raw, str) else decode_html(raw)
     txt, method = extract_main_text(html, url)
     text = normalize(_drop_chrome(normalize(txt)))
-    compare = strip_date_lines(text)
+    compare = core_text(strip_date_lines(text))
     n = len(words(compare))
     return Extracted(
         text=text, compare_text=compare, last_updated=parse_last_updated(text),

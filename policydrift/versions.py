@@ -94,7 +94,31 @@ def build_versions(snaps: list[SnapText], noise_threshold: float | None = None,
             last_seen=s.timestamp, url=s.url, n_words=s.n_words, last_updated=s.last_updated,
             reverts_to=reverts, text=s.compare_text,
         ))
-    return versions, excluded
+    return collapse_flicker(versions), excluded
+
+
+def collapse_flicker(versions: list[Version], max_snaps: int = 2) -> list[Version]:
+    """A -> B -> A where B lasted <= max_snaps snapshots is an archive/page variant, not a policy change:
+    fold B (and the return to A) into the first A. Counted in n_noise_merged."""
+    vs = list(versions)
+    changed = True
+    while changed:
+        changed = False
+        for i in range(1, len(vs) - 1):
+            a, b, c = vs[i - 1], vs[i], vs[i + 1]
+            if c.hash == a.hash and b.n_snapshots + b.n_noise_merged <= max_snaps:
+                a.last_seen = c.last_seen
+                a.n_snapshots += c.n_snapshots
+                a.n_noise_merged += b.n_snapshots + b.n_noise_merged + c.n_noise_merged
+                del vs[i:i + 2]
+                changed = True
+                break
+    seen: dict[str, int] = {}
+    for k, v in enumerate(vs):
+        v.version_idx = k
+        v.reverts_to = seen.get(v.hash)
+        seen.setdefault(v.hash, k)
+    return vs
 
 
 def threshold_sensitivity(snaps: list[SnapText], thresholds=(0.0, 0.001, 0.0025, 0.005, 0.01, 0.02)) -> dict[float, int]:

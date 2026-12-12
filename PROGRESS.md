@@ -2,13 +2,13 @@
 
 | Checkpoint | Status |
 |---|---|
-| Stage A: scaffold + data-collection code | ✅ built, 29 offline tests passing |
-| 🛑 Checkpoint 1: data-side code review | ⏳ discovery done (10,933 monthly snapshots); waiting for user review |
-| Stage B: pilot fetch/extract/version (Google, Meta, Zoom, Xfinity, Anthropic) | not started |
-| 🛑 Checkpoint 2 | — |
+| Stage A: scaffold + data-collection code | ✅ built, 31 offline tests passing |
+| 🛑 Checkpoint 1: data-side code review | ✅ approved (11,118 monthly snapshots across 118 docs) |
+| Stage B: pilot fetch/extract/version (Google, Meta, Zoom, Xfinity, Anthropic) | ✅ 1,055/1,056 snapshots fetched, extracted, versioned |
+| 🛑 Checkpoint 2 | ⏳ report in `results/checkpoint2_report.md`; waiting for user review |
 | Stage C: LLM layer (pilot) | not started |
 | 🛑 Checkpoint 3 | — |
-| Stage D: site | not started |
+| Stage D: site | 🟡 built early on sample data (Redline design, see below) |
 | Stage E: full run | not started |
 | Stage F: publish | not started |
 
@@ -27,10 +27,25 @@
 - **Coverage flags:** `discovery.csv:coverage_flag` = ok / starts_YYYY / ends_YYYY-MM / thin / no_archive_data. No-data docs (T-Mobile terms, Robinhood terms, Starlink privacy) are kept and flagged, not dropped.
 - **WhatsApp pre-2018:** privacy and terms shared one page; not tracked, to avoid mixing documents.
 
+## Decisions made (Stage B)
+
+- **trafilatura `deduplicate=False`:** with it on, trafilatura's cross-document cache dropped text seen in earlier snapshots, creating fake versions (google/privacy 72 → 44 versions; pilot exclusions 179 → 81).
+- **Date lines:** "Effective <date>" lines are stripped before hashing, like "Last updated".
+- **Compare text** keeps only lines ≥5 words plus headings (`core_text`), so nav crumbs don't create versions.
+- **Flicker collapse:** A→B→A where B lasted ≤2 monthly snapshots is folded into A (archive variant flips); longer reverts stay flagged.
+- **Concurrency:** 4 fetch workers share one global ≤1 req/s limiter; 429/503 pauses all workers.
+
+## Site decisions (user-driven)
+
+- Editorial "Redline" newspaper design; service page tabs Timeline + diff / Change cards; built directly (no prototype).
+- No NYT-like blackletter; deletions = red highlight (no strike-through); insertions = blue highlight; no sliding ticker.
+- Logos from Simple Icons (CC0), self-hosted; 17 services without an icon use a monogram. Trademark disclaimer in footer.
+- Deviation from spec: card verdict is hidden until the reader votes (with a "Just show me" link) — makes voting less anchored.
+- Fonts self-hosted (@fontsource); no third-party requests.
+
 ## Open questions for the user
 
-- APIM keys: user to paste into `.env` (`APIM_API_KEYS=`) before Stage C.
-- First commit + push to GitHub: awaiting user OK.
+- Checkpoint 2 approval → then full 60-company fetch (~3 h) + Stage C.
 
 ## User feedback log
 
@@ -39,3 +54,5 @@
 - 2026-12-12: Repo = https://github.com/bilgehangul/policydrift (git initialized, remote set, nothing committed yet).
 - 2026-12-12: archive.org contact = repo URL (no email).
 - 2026-12-12: Checkpoint 1 feedback: Verizon customer agreement OK; flag no-data docs; replace Life360 with a popular app (→ Waze).
+- 2026-12-12: 10 APIM keys added to `.env`; commits/pushes authorized.
+- 2026-12-12: UI is a priority: editorial tone, tabbed service page, real site. Then: less "AI-generated" look → newspaper fonts, interactive; then: no NYT-like font, red highlight not strike-through, no sliding banner, add logos.

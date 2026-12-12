@@ -27,7 +27,7 @@ _DATE_PAT = (
     rf"|(?:{MONTHS})\.?\s+\d{{4}})"                                    # March 2024
 )
 DATE_LINE_RE = re.compile(
-    r"^.{0,40}?(?:last\s+(?:updated|modified|revised|changed)|effective(?:\s+date|\s+as\s+of|\s+on|:)"
+    r"^.{0,40}?(?:last\s+(?:updated|modified|revised|changed)|effective(?:\s+date|\s+as\s+of|\s+on|:|\s+(?=\S*\d|(?:" + MONTHS + r")\b))"
     r"|date\s+of\s+last\s+revision|updated(?:\s+on|:)|revised(?:\s+on|:)|version\s+date)"
     rf"[^\n]{{0,40}}?{_DATE_PAT}[^\n]{{0,60}}$",
     re.I | re.M,
@@ -103,3 +103,10 @@ def english_ratio(text: str) -> float:
     if not toks:
         return 0.0
     return sum(t in _EN_STOP for t in toks) / len(toks)
+
+
+def core_text(text: str, min_words: int = 5) -> str:
+    """Text used for hashing/diffing: drop short non-heading lines (menus, buttons, labels) that
+    flicker between archive captures and would otherwise create fake versions."""
+    keep = [ln for ln in text.split("\n") if ln.startswith("#") or len(words(ln)) >= min_words]
+    return "\n".join(keep)
