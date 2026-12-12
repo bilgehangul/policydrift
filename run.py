@@ -39,7 +39,7 @@ def estimate_fetch(df: pd.DataFrame) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["discover", "fetch", "versions", "report", "estimate-fetch"])
+    ap.add_argument("command", choices=["discover", "fetch", "versions", "report", "estimate-fetch", "llm-estimate", "analyze"])
     ap.add_argument("--pilot", action="store_true", help="pilot companies only")
     ap.add_argument("--companies", nargs="*", help="company ids from companies.yaml")
     ap.add_argument("--workers", type=int, default=4, help="concurrent fetches (global rate cap still applies)")
@@ -56,6 +56,22 @@ def main(argv: list[str] | None = None) -> int:
         df = pd.read_csv(settings.results_dir / "discovery.csv")
         df = df[df["doc_id"].isin({d.doc_id for d in docs})]
         print(estimate_fetch(df))
+        return 0
+
+    if args.command in ("llm-estimate", "analyze"):
+        from policydrift import analysis
+        from policydrift.llm_client import LLMClient, _keys
+        ids = [d.doc_id for d in docs if not d.same_as]
+        if args.command == "llm-estimate":
+            df = analysis.estimate(ids, keys=len(_keys()))
+            print(df.to_string(index=False))
+            print(f"TOTAL ~{df.est_tokens.sum():,} tokens; {df.minutes_1key.sum():.0f} min on 1 key, "
+                  f"{df.minutes_pool.sum():.0f} min on {len(_keys())} keys (if keys are independent)")
+            return 0
+        llm = LLMClient()
+        cdf, pdf = analysis.run(ids, llm, workers=args.workers)
+        print(f"changes: {len(cdf)}, pairs: {len(pdf)}; stats: {llm.stats}")
+        print(pd.DataFrame(llm.pool.report()).to_string(index=False))
         return 0
 
     if args.command == "report":
