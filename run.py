@@ -1,0 +1,81 @@
+"""Policy Drift CLI.
+
+Usage examples:
+  python run.py discover                 # CDX queries for all docs (no page fetches)
+  python run.py discover --pilot         # pilot companies only
+  python run.py fetch --pilot            # download thinned snapshots (<=1 req/s)
+  python run.py versions --pilot         # extract text, quality gates, version runs
+  python run.py estimate-fetch           # fetch-time estimate from discovery results
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+
+import pandas as pd
+
+from policydrift.companies import load_docs, select
+from policydrift.config import settings
+from policydrift.wayback import WaybackClient
+
+
+def _setup_logging(verbose: bool) -> None:
+    settings.data_dir.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        handlers=[logging.FileHandler(settings.data_dir / "pipeline.log", encoding="utf-8"),
+                  logging.StreamHandler(sys.stderr)],
+    )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+def estimate_fetch(df: pd.DataFrame) -> str:
+    n = int(df["n_monthly_snapshots"].sum())
+    return (f"{len(df)} documents, {n} monthly snapshots to fetch. "
+            f"At 1 req/s: {n / 3600:.1f} h (floor). Realistic at ~2.5 s/req sequential: {n * 2.5 / 3600:.1f} h.")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", choices=["discover", "fetch", "versions", "estimate-fetch"])
+    ap.add_argument("--pilot", action="store_true", help="pilot companies only")
+    ap.add_argument("--companies", nargs="*", help="company ids from companies.yaml")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    args = ap.parse_args(argv)
+    _setup_logging(args.verbose)
+
+    docs = select(load_docs(), args.companies, args.pilot)
+    if not docs:
+        print("no documents selected", file=sys.stderr)
+        return 1
+
+    if args.command == "estimate-fetch":
+        df = pd.read_csv(settings.results_dir / "discovery.csv")
+        df = df[df["doc_id"].isin({d.doc_id for d in docs})]
+        print(estimate_fetch(df))
+        return 0
+
+    from policydrift import pipeline
+    client = WaybackClient()
+    try:
+        if args.command == "discover":
+            df = pipeline.discover(docs, client)
+            print(df[["doc_id", "n_monthly_snapshots", "first", "last", "current_url_status", "n_urls_contributing"]]
+                  .to_string(index=False))
+            print(estimate_fetch(df))
+        elif args.command == "fetch":
+            print(pipeline.fetch(docs, client))
+        elif args.command == "versions":
+            vdf, xdf, sdf = pipeline.versions(docs, client)
+            print(vdf.groupby("doc_id").size().rename("n_versions").to_string())
+            print(f"excluded snapshots: {len(xdf)}")
+    finally:
+        print(f"HTTP requests made: {client.requests_made}", file=sys.stderr)
+        client.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

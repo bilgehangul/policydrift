@@ -1,0 +1,144 @@
+"""Stage orchestration: discover -> fetch -> extract -> versions. Every stage is resumable."""
+from __future__ import annotations
+
+import json
+import logging
+from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pandas as pd
+from tqdm import tqdm
+
+from .companies import Doc
+from .config import settings
+from .extract import extract
+from .textutils import text_hash
+from .versions import SnapText, build_versions, threshold_sensitivity
+from .wayback import Snapshot, WaybackClient, WaybackError, discover_url, merge_and_thin
+
+log = logging.getLogger(__name__)
+
+
+def plan_path(doc_id: str) -> Path:
+    return settings.data_dir / "plan" / f"{doc_id}.json"
+
+
+# ---------------- discover ----------------
+def discover(docs: list[Doc], client: WaybackClient) -> pd.DataFrame:
+    url_rows, doc_rows = [], []
+    recent_cutoff = (datetime.now(timezone.utc) - timedelta(days=365)).strftime("%Y%m%d")
+    for doc in tqdm([d for d in docs if not d.same_as], desc="discover", unit="doc"):
+        per_url: list[tuple[str, list[dict]]] = []
+        for url in doc.urls:
+            try:
+                rows, method = discover_url(client, url)
+            except WaybackError as e:
+                log.error("CDX failed for %s: %s", url, e)
+                rows, method = [], f"error:{e}"
+            status, latest_any = "problem", ""
+            if rows:
+                last200 = max(r["timestamp"] for r in rows)
+                status = "verified" if last200[:8] >= recent_cutoff else "historical"
+            if status != "verified":
+                # Look at the most recent captures of any status to spot redirects (old URLs).
+                try:
+                    tail = client.cdx(url, status_filter=False, collapse=None, limit=-5)
+                    if tail:
+                        latest_any = tail[-1]["statuscode"]
+                        if latest_any.startswith("3"):
+                            status = "redirected" if not rows else "historical+redirected"
+                except WaybackError as e:
+                    log.warning("tail CDX failed for %s: %s", url, e)
+            per_url.append((url, rows))
+            url_rows.append({
+                "doc_id": doc.doc_id, "url": url, "method": method, "n_unique_digests": len(rows),
+                "first": rows[0]["timestamp"][:8] if rows else "", "last": rows[-1]["timestamp"][:8] if rows else "",
+                "latest_status_any": latest_any, "status": status,
+            })
+        snaps = merge_and_thin(per_url)
+        p = plan_path(doc.doc_id)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps([asdict(s) for s in snaps], indent=0), encoding="utf-8")
+        contributing = sorted({s.source_url for s in snaps}, key=doc.urls.index)
+        doc_rows.append({
+            "doc_id": doc.doc_id, "company": doc.company, "doc_type": doc.doc_type, "pilot": doc.pilot,
+            "n_monthly_snapshots": len(snaps),
+            "first": snaps[0].timestamp[:8] if snaps else "", "last": snaps[-1].timestamp[:8] if snaps else "",
+            "n_urls_configured": len(doc.urls), "n_urls_contributing": len(contributing),
+            "current_url_status": url_rows[-len(doc.urls)]["status"] if doc.urls else "",
+            "contributing_urls": " | ".join(contributing),
+        })
+    settings.results_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(url_rows).to_csv(settings.results_dir / "url_verification.csv", index=False)
+    df = pd.DataFrame(doc_rows)
+    df.to_csv(settings.results_dir / "discovery.csv", index=False)
+    return df
+
+
+def load_plan(doc_id: str) -> list[Snapshot]:
+    p = plan_path(doc_id)
+    if not p.exists():
+        raise FileNotFoundError(f"no plan for {doc_id}; run `run.py discover` first")
+    return [Snapshot(**d) for d in json.loads(p.read_text(encoding="utf-8"))]
+
+
+# ---------------- fetch ----------------
+def fetch(docs: list[Doc], client: WaybackClient) -> dict[str, int]:
+    stats = {"fetched_or_cached": 0, "failed": 0}
+    for doc in [d for d in docs if not d.same_as]:
+        snaps = load_plan(doc.doc_id)
+        for s in tqdm(snaps, desc=f"fetch {doc.doc_id}", unit="snap", leave=False):
+            try:
+                client.fetch(doc.doc_id, s)
+                stats["fetched_or_cached"] += 1
+            except WaybackError as e:
+                log.error("fetch failed %s %s: %s", doc.doc_id, s.timestamp, e)
+                stats["failed"] += 1
+    return stats
+
+
+# ---------------- extract ----------------
+def text_dir(doc_id: str) -> Path:
+    return settings.text_dir / doc_id
+
+
+def extract_doc(doc: Doc, client: WaybackClient) -> list[SnapText]:
+    out: list[SnapText] = []
+    tdir = text_dir(doc.doc_id)
+    tdir.mkdir(parents=True, exist_ok=True)
+    for s in load_plan(doc.doc_id):
+        raw_p = client.raw_path(doc.doc_id, s.timestamp)
+        if not raw_p.exists():
+            continue
+        ex = extract(client.fetch(doc.doc_id, s), url=s.original)
+        (tdir / f"{s.timestamp}.txt").write_text(ex.text, encoding="utf-8")
+        out.append(SnapText(
+            doc_id=doc.doc_id, timestamp=s.timestamp, url=s.original, compare_text=ex.compare_text,
+            n_words=ex.n_words, hash=text_hash(ex.compare_text), last_updated=ex.last_updated,
+            problem=ex.problem, method=ex.method,
+        ))
+    meta = [{k: v for k, v in asdict(t).items() if k != "compare_text"} for t in out]
+    (tdir / "meta.json").write_text(json.dumps(meta, indent=0), encoding="utf-8")
+    return out
+
+
+# ---------------- versions ----------------
+def versions(docs: list[Doc], client: WaybackClient) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    v_rows, x_rows, sens_rows = [], [], []
+    for doc in tqdm([d for d in docs if not d.same_as], desc="extract+version", unit="doc"):
+        snaps = extract_doc(doc, client)
+        vs, xs = build_versions(snaps)
+        vdir = text_dir(doc.doc_id) / "versions"
+        vdir.mkdir(parents=True, exist_ok=True)
+        for v in vs:
+            (vdir / f"v{v.version_idx:03d}_{v.first_seen}.txt").write_text(v.text, encoding="utf-8")
+            v_rows.append(v.row())
+        x_rows += [asdict(x) for x in xs]
+        for thr, n in threshold_sensitivity(snaps).items():
+            sens_rows.append({"doc_id": doc.doc_id, "noise_threshold": thr, "n_versions": n})
+    vdf, xdf, sdf = pd.DataFrame(v_rows), pd.DataFrame(x_rows), pd.DataFrame(sens_rows)
+    vdf.to_csv(settings.results_dir / "versions_basic.csv", index=False)
+    xdf.to_csv(settings.results_dir / "excluded_snapshots.csv", index=False)
+    sdf.to_csv(settings.results_dir / "noise_sensitivity.csv", index=False)
+    return vdf, xdf, sdf

@@ -1,0 +1,764 @@
+# Policy Drift — companies and tracked documents.
+#
+# Each doc lists one or more URLs, current/canonical first, then historical ones.
+# Snapshots from all URLs are merged by date; when two URLs have a snapshot in the
+# same month, the URL listed first wins.
+#   same_as: <company_id>/<doc_type>   -> reuse another company's document (no re-fetch)
+#   note:                              -> verification notes / spec deviations
+# URLs without a scheme are treated as https://.
+
+companies:
+  - id: google
+    name: Google
+    sector: Big Tech
+    pilot: true
+    docs:
+      privacy:
+        urls:
+          - policies.google.com/privacy
+          - www.google.com/policies/privacy/
+          - www.google.com/intl/en/policies/privacy/
+      terms:
+        urls:
+          - policies.google.com/terms
+          - www.google.com/policies/terms/
+          - www.google.com/intl/en/policies/terms/
+
+  - id: youtube
+    name: YouTube
+    sector: Big Tech / media
+    docs:
+      privacy:
+        same_as: google/privacy
+      terms:
+        urls:
+          - www.youtube.com/t/terms
+          - www.youtube.com/static?template=terms
+
+  - id: meta
+    name: Meta / Facebook
+    sector: Social
+    pilot: true
+    docs:
+      privacy:
+        urls:
+          - www.facebook.com/privacy/policy
+          - www.facebook.com/privacy/policy/
+          - www.facebook.com/policy.php
+          - www.facebook.com/about/privacy
+          - www.facebook.com/about/privacy/
+      terms:
+        urls:
+          - www.facebook.com/terms.php
+          - www.facebook.com/legal/terms
+          - www.facebook.com/terms
+
+  - id: instagram
+    name: Instagram
+    sector: Social
+    docs:
+      privacy:
+        urls:
+          - privacycenter.instagram.com/policy
+          - help.instagram.com/519522125107875
+          - help.instagram.com/155833707900388
+          - www.instagram.com/about/legal/privacy/
+      terms:
+        urls:
+          - help.instagram.com/581066165581870
+          - www.instagram.com/about/legal/terms/
+
+  - id: whatsapp
+    name: WhatsApp
+    sector: Messaging
+    docs:
+      privacy:
+        urls:
+          - www.whatsapp.com/legal/privacy-policy
+          - www.whatsapp.com/legal/privacy-policy/
+      terms:
+        urls:
+          - www.whatsapp.com/legal/terms-of-service
+          - www.whatsapp.com/legal/terms-of-service/
+    note: "Pre-2018 WhatsApp served privacy + terms on one page (whatsapp.com/legal/); not tracked to avoid mixing documents."
+
+  - id: apple
+    name: Apple
+    sector: Big Tech
+    docs:
+      privacy:
+        urls:
+          - www.apple.com/legal/privacy/en-ww/
+          - www.apple.com/privacy/privacy-policy/
+      terms:
+        urls:
+          - www.apple.com/legal/internet-services/itunes/us/terms.html
+
+  - id: microsoft
+    name: Microsoft
+    sector: Big Tech
+    docs:
+      privacy:
+        urls:
+          - privacy.microsoft.com/en-us/privacystatement
+      terms:
+        urls:
+          - www.microsoft.com/en-us/servicesagreement
+          - www.microsoft.com/en-us/servicesagreement/
+          - www.microsoft.com/en-us/servicesagreement/default.aspx
+
+  - id: amazon
+    name: Amazon
+    sector: Big Tech / retail
+    docs:
+      privacy:
+        urls:
+          - www.amazon.com/gp/help/customer/display.html?nodeId=GX7NJQ4ZB8MHFRNJ
+          - www.amazon.com/gp/help/customer/display.html?nodeId=468496
+      terms:
+        urls:
+          - www.amazon.com/gp/help/customer/display.html?nodeId=GLSBYFE9MGKKQXXM
+          - www.amazon.com/gp/help/customer/display.html?nodeId=508088
+
+  - id: linkedin
+    name: LinkedIn
+    sector: Social / work
+    docs:
+      privacy:
+        urls:
+          - www.linkedin.com/legal/privacy-policy
+      terms:
+        urls:
+          - www.linkedin.com/legal/user-agreement
+
+  - id: x
+    name: X (Twitter)
+    sector: Social
+    docs:
+      privacy:
+        urls:
+          - x.com/en/privacy
+          - twitter.com/en/privacy
+          - twitter.com/privacy
+      terms:
+        urls:
+          - x.com/en/tos
+          - twitter.com/en/tos
+          - twitter.com/tos
+
+  - id: tiktok
+    name: TikTok
+    sector: Social
+    docs:
+      privacy:
+        urls:
+          - www.tiktok.com/legal/page/us/privacy-policy/en
+          - www.tiktok.com/legal/privacy-policy-us
+          - www.tiktok.com/legal/privacy-policy?lang=en
+      terms:
+        urls:
+          - www.tiktok.com/legal/page/us/terms-of-service/en
+          - www.tiktok.com/legal/terms-of-service-us
+          - www.tiktok.com/legal/terms-of-service?lang=en
+          - www.tiktok.com/legal/terms-of-use
+
+  - id: snapchat
+    name: Snapchat
+    sector: Social
+    docs:
+      privacy:
+        urls:
+          - snap.com/en-US/privacy/privacy-policy
+          - www.snap.com/en-US/privacy/privacy-policy/
+      terms:
+        urls:
+          - snap.com/en-US/terms
+          - www.snap.com/en-US/terms/
+
+  - id: reddit
+    name: Reddit
+    sector: Social
+    docs:
+      privacy:
+        urls:
+          - www.reddit.com/policies/privacy-policy
+          - www.redditinc.com/policies/privacy-policy
+          - www.reddit.com/help/privacypolicy
+      terms:
+        urls:
+          - www.redditinc.com/policies/user-agreement
+          - www.reddit.com/help/useragreement
+
+  - id: pinterest
+    name: Pinterest
+    sector: Social
+    docs:
+      privacy:
+        urls:
+          - policy.pinterest.com/en/privacy-policy
+          - about.pinterest.com/en/privacy-policy
+          - about.pinterest.com/privacy-policy
+      terms:
+        urls:
+          - policy.pinterest.com/en/terms-of-service
+          - about.pinterest.com/en/terms-service
+          - about.pinterest.com/terms-service
+
+  - id: discord
+    name: Discord
+    sector: Messaging
+    docs:
+      privacy:
+        urls:
+          - discord.com/privacy
+          - discordapp.com/privacy
+      terms:
+        urls:
+          - discord.com/terms
+          - discordapp.com/terms
+
+  - id: telegram
+    name: Telegram
+    sector: Messaging
+    docs:
+      privacy:
+        urls:
+          - telegram.org/privacy
+      terms:
+        urls:
+          - telegram.org/tos
+
+  - id: openai
+    name: OpenAI (ChatGPT)
+    sector: AI
+    docs:
+      privacy:
+        urls:
+          - openai.com/policies/privacy-policy
+          - openai.com/policies/privacy-policy/
+          - openai.com/privacy/
+      terms:
+        urls:
+          - openai.com/policies/terms-of-use
+          - openai.com/policies/terms-of-use/
+          - openai.com/terms/
+
+  - id: anthropic
+    name: Anthropic (Claude)
+    sector: AI
+    pilot: true
+    docs:
+      privacy:
+        urls:
+          - www.anthropic.com/legal/privacy
+          - www.anthropic.com/privacy
+      terms:
+        urls:
+          - www.anthropic.com/legal/consumer-terms
+          - www.anthropic.com/terms
+
+  - id: xai
+    name: xAI (Grok)
+    sector: AI
+    docs:
+      privacy:
+        urls:
+          - x.ai/legal/privacy-policy
+          - x.ai/privacy-policy
+      terms:
+        urls:
+          - x.ai/legal/terms-of-service
+          - x.ai/terms-of-service
+
+  - id: perplexity
+    name: Perplexity
+    sector: AI
+    docs:
+      privacy:
+        urls:
+          - www.perplexity.ai/hub/legal/privacy-policy
+          - blog.perplexity.ai/legal/privacy-policy
+          - www.perplexity.ai/privacy
+      terms:
+        urls:
+          - www.perplexity.ai/hub/legal/terms-of-service
+          - blog.perplexity.ai/legal/terms-of-service
+          - www.perplexity.ai/terms
+
+  - id: characterai
+    name: Character.AI
+    sector: AI
+    docs:
+      privacy:
+        urls:
+          - character.ai/privacy
+          - policies.character.ai/privacy
+          - beta.character.ai/privacy
+      terms:
+        urls:
+          - character.ai/tos
+          - policies.character.ai/tos
+          - beta.character.ai/tos
+
+  - id: midjourney
+    name: Midjourney
+    sector: AI
+    docs:
+      privacy:
+        urls:
+          - docs.midjourney.com/docs/privacy-policy
+      terms:
+        urls:
+          - docs.midjourney.com/docs/terms-of-service
+
+  - id: xfinity
+    name: Comcast / Xfinity
+    sector: Telecom / ISP
+    pilot: true
+    docs:
+      privacy:
+        urls:
+          - www.xfinity.com/privacy/policy
+          - www.xfinity.com/corporate/customers/policies/customerprivacy
+          - www.xfinity.com/corporate/customers/policies/customerprivacy.html
+      terms:
+        urls:
+          - www.xfinity.com/corporate/customers/policies/subscriberagreement
+          - www.xfinity.com/corporate/customers/policies/subscriberagreement.html
+
+  - id: verizon
+    name: Verizon
+    sector: Telecom
+    docs:
+      privacy:
+        urls:
+          - www.verizon.com/about/privacy/full-privacy-policy
+      terms:
+        urls:
+          - www.verizon.com/support/customer-agreement/
+          - www.verizon.com/about/terms-conditions/overview
+    note: "Spec terms URL (terms-conditions/overview) is likely a hub page; Verizon Wireless Customer Agreement added first. Verify at Checkpoint 1."
+
+  - id: att
+    name: AT&T
+    sector: Telecom
+    docs:
+      privacy:
+        urls:
+          - www.att.com/privacy/privacy-notice.html
+          - about.att.com/privacy/full_privacy_policy.html
+      terms:
+        urls:
+          - www.att.com/legal/terms.consumerServiceAgreement.html
+
+  - id: tmobile
+    name: T-Mobile
+    sector: Telecom
+    docs:
+      privacy:
+        urls:
+          - www.t-mobile.com/privacy-center/our-practices/privacy-policy
+          - www.t-mobile.com/responsibility/privacy/privacy-policy
+      terms:
+        urls:
+          - www.t-mobile.com/responsibility/consumer-info/policies/terms-and-conditions
+
+  - id: spectrum
+    name: Charter / Spectrum
+    sector: Telecom / ISP
+    docs:
+      privacy:
+        urls:
+          - www.spectrum.com/policies/privacy-policy
+      terms:
+        urls:
+          - www.spectrum.com/policies/residential-terms
+
+  - id: starlink
+    name: SpaceX / Starlink
+    sector: Telecom / satellite
+    docs:
+      privacy:
+        urls:
+          - www.starlink.com/legal/documents/DOC-1000-41038-64
+      terms:
+        urls:
+          - www.starlink.com/legal/documents/DOC-1400-28829-70
+          - www.starlink.com/legal
+    note: "Starlink legal docs are JS-rendered and document IDs are unverified; expect problems."
+
+  - id: tesla
+    name: Tesla
+    sector: Auto / devices
+    docs:
+      privacy:
+        urls:
+          - www.tesla.com/legal/privacy
+      terms:
+        urls:
+          - www.tesla.com/legal/terms
+
+  - id: netflix
+    name: Netflix
+    sector: Streaming
+    docs:
+      privacy:
+        urls:
+          - help.netflix.com/legal/privacy
+      terms:
+        urls:
+          - help.netflix.com/legal/termsofuse
+
+  - id: spotify
+    name: Spotify
+    sector: Streaming
+    docs:
+      privacy:
+        urls:
+          - www.spotify.com/us/legal/privacy-policy/
+      terms:
+        urls:
+          - www.spotify.com/us/legal/end-user-agreement/
+
+  - id: disneyplus
+    name: Disney+
+    sector: Streaming
+    docs:
+      privacy:
+        urls:
+          - privacy.thewaltdisneycompany.com/en/
+      terms:
+        urls:
+          - www.disneyplus.com/legal/subscriber-agreement
+
+  - id: primevideo
+    name: Amazon Prime Video
+    sector: Streaming
+    docs:
+      privacy:
+        same_as: amazon/privacy
+      terms:
+        urls:
+          - www.primevideo.com/help?nodeId=202095490
+          - www.amazon.com/gp/help/customer/display.html?nodeId=202095490
+
+  - id: roblox
+    name: Roblox
+    sector: Gaming (minors)
+    docs:
+      privacy:
+        urls:
+          - en.help.roblox.com/hc/en-us/articles/115004630823
+      terms:
+        urls:
+          - en.help.roblox.com/hc/en-us/articles/115004647846
+
+  - id: epic
+    name: Epic Games / Fortnite
+    sector: Gaming
+    docs:
+      privacy:
+        urls:
+          - www.epicgames.com/site/en-US/privacypolicy
+          - www.epicgames.com/privacypolicy
+      terms:
+        urls:
+          - www.epicgames.com/site/en-US/tos
+          - www.epicgames.com/tos
+
+  - id: steam
+    name: Valve / Steam
+    sector: Gaming
+    docs:
+      privacy:
+        urls:
+          - store.steampowered.com/privacy_agreement/
+      terms:
+        urls:
+          - store.steampowered.com/subscriber_agreement/
+
+  - id: uber
+    name: Uber
+    sector: Gig / mobility
+    docs:
+      privacy:
+        urls:
+          - www.uber.com/legal/en/document/?name=privacy-notice
+          - www.uber.com/legal/en/document/?name=privacy-notice&country=united-states&lang=en
+          - www.uber.com/legal/privacy/users/en/
+      terms:
+        urls:
+          - www.uber.com/legal/en/document/?name=general-terms-of-use
+          - www.uber.com/legal/en/document/?name=general-terms-of-use&country=united-states&lang=en
+          - www.uber.com/legal/terms/us/
+
+  - id: lyft
+    name: Lyft
+    sector: Gig / mobility
+    docs:
+      privacy:
+        urls:
+          - www.lyft.com/privacy
+      terms:
+        urls:
+          - www.lyft.com/terms
+
+  - id: doordash
+    name: DoorDash
+    sector: Gig / delivery
+    docs:
+      privacy:
+        urls:
+          - www.doordash.com/privacy/
+      terms:
+        urls:
+          - www.doordash.com/terms/
+
+  - id: airbnb
+    name: Airbnb
+    sector: Travel
+    docs:
+      privacy:
+        urls:
+          - www.airbnb.com/help/article/2855
+          - www.airbnb.com/terms/privacy_policy
+      terms:
+        urls:
+          - www.airbnb.com/help/article/2908
+          - www.airbnb.com/terms
+
+  - id: paypal
+    name: PayPal
+    sector: Fintech
+    docs:
+      privacy:
+        urls:
+          - www.paypal.com/us/legalhub/privacy-full
+          - www.paypal.com/us/webapps/mpp/ua/privacy-full
+      terms:
+        urls:
+          - www.paypal.com/us/legalhub/useragreement-full
+          - www.paypal.com/us/webapps/mpp/ua/useragreement-full
+
+  - id: venmo
+    name: Venmo
+    sector: Fintech
+    docs:
+      privacy:
+        urls:
+          - venmo.com/legal/us-privacy-policy/
+      terms:
+        urls:
+          - venmo.com/legal/us-user-agreement/
+
+  - id: cashapp
+    name: Cash App (Block)
+    sector: Fintech
+    docs:
+      privacy:
+        urls:
+          - cash.app/legal/us/en-us/privacy
+      terms:
+        urls:
+          - cash.app/legal/us/en-us/tos
+
+  - id: robinhood
+    name: Robinhood
+    sector: Fintech
+    docs:
+      privacy:
+        urls:
+          - robinhood.com/us/en/support/articles/privacy-policy/
+      terms:
+        urls:
+          - robinhood.com/us/en/support/articles/customer-agreement/
+
+  - id: coinbase
+    name: Coinbase
+    sector: Crypto
+    docs:
+      privacy:
+        urls:
+          - www.coinbase.com/legal/privacy
+      terms:
+        urls:
+          - www.coinbase.com/legal/user_agreement/united_states
+          - www.coinbase.com/legal/user_agreement
+
+  - id: ebay
+    name: eBay
+    sector: E-commerce
+    docs:
+      privacy:
+        urls:
+          - www.ebay.com/help/policies/member-behaviour-policies/user-privacy-notice-privacy-policy?id=4260
+      terms:
+        urls:
+          - www.ebay.com/help/policies/member-behaviour-policies/user-agreement?id=4259
+
+  - id: walmart
+    name: Walmart
+    sector: Retail
+    docs:
+      privacy:
+        urls:
+          - corporate.walmart.com/privacy-security/walmart-privacy-policy
+      terms:
+        urls:
+          - www.walmart.com/help/article/walmart-com-terms-of-use/3b75080af40340d6bbd596f116fae5a0
+
+  - id: temu
+    name: Temu
+    sector: E-commerce
+    docs:
+      privacy:
+        urls:
+          - www.temu.com/privacy-and-cookie-policy.html
+      terms:
+        urls:
+          - www.temu.com/terms-of-use.html
+
+  - id: shein
+    name: Shein
+    sector: E-commerce
+    docs:
+      privacy:
+        urls:
+          - us.shein.com/Privacy-Security-Policy-a-282.html
+      terms:
+        urls:
+          - us.shein.com/Terms-and-Conditions-a-399.html
+
+  - id: zoom
+    name: Zoom
+    sector: Productivity
+    pilot: true
+    docs:
+      privacy:
+        urls:
+          - www.zoom.com/en/trust/privacy/privacy-statement/
+          - explore.zoom.us/en/privacy/
+          - zoom.us/privacy
+      terms:
+        urls:
+          - www.zoom.com/en/trust/terms/
+          - explore.zoom.us/en/terms/
+          - zoom.us/terms
+
+  - id: adobe
+    name: Adobe
+    sector: Creative software
+    docs:
+      privacy:
+        urls:
+          - www.adobe.com/privacy/policy.html
+      terms:
+        urls:
+          - www.adobe.com/legal/terms.html
+
+  - id: slack
+    name: Slack
+    sector: Productivity
+    docs:
+      privacy:
+        urls:
+          - slack.com/trust/privacy/privacy-policy
+          - slack.com/privacy-policy
+      terms:
+        urls:
+          - slack.com/main-services-agreement
+          - slack.com/terms-of-service
+
+  - id: dropbox
+    name: Dropbox
+    sector: Cloud storage
+    docs:
+      privacy:
+        urls:
+          - www.dropbox.com/privacy
+      terms:
+        urls:
+          - www.dropbox.com/terms
+
+  - id: grammarly
+    name: Grammarly
+    sector: Productivity / AI
+    docs:
+      privacy:
+        urls:
+          - www.grammarly.com/privacy-policy
+      terms:
+        urls:
+          - www.grammarly.com/terms
+
+  - id: ring
+    name: Ring (Amazon)
+    sector: Smart home
+    docs:
+      privacy:
+        urls:
+          - ring.com/privacy-notice
+          - shop.ring.com/pages/privacy-notice
+      terms:
+        urls:
+          - ring.com/terms
+          - shop.ring.com/pages/terms
+
+  - id: 23andme
+    name: 23andMe
+    sector: Genetics / health
+    docs:
+      privacy:
+        urls:
+          - www.23andme.com/legal/privacy/
+      terms:
+        urls:
+          - www.23andme.com/legal/terms-of-service/
+
+  - id: strava
+    name: Strava
+    sector: Fitness
+    docs:
+      privacy:
+        urls:
+          - www.strava.com/legal/privacy
+      terms:
+        urls:
+          - www.strava.com/legal/terms
+
+  - id: life360
+    name: Life360
+    sector: Location
+    docs:
+      privacy:
+        urls:
+          - www.life360.com/privacy-policy
+          - www.life360.com/privacy_policy/
+      terms:
+        urls:
+          - www.life360.com/terms-of-use
+          - www.life360.com/terms_of_use/
+
+  - id: tinder
+    name: Tinder (Match Group)
+    sector: Dating
+    docs:
+      privacy:
+        urls:
+          - policies.tinder.com/privacy/intl/en
+          - www.gotinder.com/privacy
+      terms:
+        urls:
+          - policies.tinder.com/terms/us/en
+          - www.gotinder.com/terms
+
+  - id: duolingo
+    name: Duolingo
+    sector: Education
+    docs:
+      privacy:
+        urls:
+          - www.duolingo.com/privacy
+      terms:
+        urls:
+          - www.duolingo.com/terms

@@ -1,0 +1,4 @@
+[["timestamp","original","statuscode","digest","mimetype"],
+["20180105120000","https://example.com/privacy","200","AAA","text/html"],
+["20180120120000","https://example.com/privacy","200","BBB","text/html"],
+["20180302120000","https://example.com/privacy","200","CCC","text/html"]]
