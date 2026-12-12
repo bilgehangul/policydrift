@@ -214,10 +214,12 @@ ring__terms,https://shop.ring.com/pages/terms,exact,33,20181019,20201111,301,his
 23andme__terms,https://www.23andme.com/legal/terms-of-service/,exact,674,20220610,20260706,,verified
 strava__privacy,https://www.strava.com/legal/privacy,exact,1217,20170527,20261212,,verified
 strava__terms,https://www.strava.com/legal/terms,exact,2181,20170527,20261211,,verified
-life360__privacy,https://www.life360.com/privacy-policy,error:CDX HTTP 403 for https://www.life360.com/privacy-policy,0,,,,problem
-life360__privacy,https://www.life360.com/privacy_policy/,error:CDX HTTP 403 for https://www.life360.com/privacy_policy/,0,,,,problem
-life360__terms,https://www.life360.com/terms-of-use,error:CDX HTTP 403 for https://www.life360.com/terms-of-use,0,,,,problem
-life360__terms,https://www.life360.com/terms_of_use/,error:CDX HTTP 403 for https://www.life360.com/terms_of_use/,0,,,,problem
+waze__privacy,https://support.google.com/waze/answer/12075406,exact,62,20221210,20261209,,verified
+waze__privacy,https://www.waze.com/legal/privacy,exact,141,20160201,20231111,301,historical+redirected
+waze__privacy,https://www.waze.com/legal/privacy/,exact,141,20160201,20231111,301,historical+redirected
+waze__terms,https://support.google.com/waze/answer/12373727,exact,35,20221210,20261121,,verified
+waze__terms,https://www.waze.com/legal/tos,exact,234,20160101,20231026,301,historical+redirected
+waze__terms,https://www.waze.com/legal/tos/,exact,234,20160101,20231026,301,historical+redirected
 tinder__privacy,https://policies.tinder.com/privacy,none,0,,,301,redirected
 tinder__privacy,https://policies.tinder.com/privacy/intl/en,exact,388,20200520,20261212,,verified
 tinder__privacy,https://www.gotinder.com/privacy,exact,51,20160108,20201001,301,historical+redirected

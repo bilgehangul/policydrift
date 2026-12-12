@@ -4,7 +4,7 @@ from policydrift.companies import load_docs, select
 def test_companies_yaml_complete():
     docs = load_docs()
     companies = {d.company_id for d in docs}
-    assert len(companies) == 60
+    assert len(companies) == 60 and "waze" in companies and "life360" not in companies
     assert len(docs) == 120
     for d in docs:
         assert d.same_as or d.urls, d.doc_id

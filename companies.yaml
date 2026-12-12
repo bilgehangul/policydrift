@@ -360,6 +360,7 @@ companies:
   - id: tmobile
     name: T-Mobile
     sector: Telecom
+    note: "T-Mobile terms: no archive captures at known URLs; flagged no_archive_data."
     docs:
       privacy:
         urls:
@@ -391,7 +392,7 @@ companies:
         urls:
           - www.starlink.com/legal/documents/DOC-1400-28829-70
           - www.starlink.com/legal
-    note: "Starlink legal docs are JS-rendered and document IDs are unverified; expect problems."
+    note: "Starlink privacy: no archive captures at known URL; flagged no_archive_data. Legal docs are JS-rendered."
 
   - id: tesla
     name: Tesla
@@ -581,6 +582,7 @@ companies:
   - id: robinhood
     name: Robinhood
     sector: Fintech
+    note: "Robinhood customer agreement: no HTML captures (likely PDF-only); flagged no_archive_data."
     docs:
       privacy:
         urls:
@@ -744,19 +746,21 @@ companies:
         urls:
           - www.strava.com/legal/terms
 
-  - id: life360
-    name: Life360
-    sector: Location
-    note: "CDX returns HTTP 403: life360.com is excluded from the Wayback Machine (owner request). No archive data; candidate for Open Terms Archive."
+  - id: waze
+    name: Waze
+    sector: Location / navigation
+    note: "Replaces Life360, which is excluded from the Wayback Machine (CDX 403)."
     docs:
       privacy:
         urls:
-          - www.life360.com/privacy-policy
-          - www.life360.com/privacy_policy/
+          - support.google.com/waze/answer/12075406
+          - www.waze.com/legal/privacy
+          - www.waze.com/legal/privacy/
       terms:
         urls:
-          - www.life360.com/terms-of-use
-          - www.life360.com/terms_of_use/
+          - support.google.com/waze/answer/12373727
+          - www.waze.com/legal/tos
+          - www.waze.com/legal/tos/
 
   - id: tinder
     name: Tinder (Match Group)

@@ -68,12 +68,28 @@ def discover(docs: list[Doc], client: WaybackClient) -> pd.DataFrame:
             "n_urls_configured": len(doc.urls), "n_urls_contributing": len(contributing),
             "current_url_status": url_rows[-len(doc.urls)]["status"] if doc.urls else "",
             "contributing_urls": " | ".join(contributing),
+            "coverage_flag": coverage_flag(len(snaps), snaps[0].timestamp[:8] if snaps else "",
+                                           snaps[-1].timestamp[:8] if snaps else ""),
         })
     settings.results_dir.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(url_rows).to_csv(settings.results_dir / "url_verification.csv", index=False)
     df = pd.DataFrame(doc_rows)
     df.to_csv(settings.results_dir / "discovery.csv", index=False)
     return df
+
+
+def coverage_flag(n: int, first: str, last: str) -> str:
+    """'ok' or a comma-separated list of coverage problems (reported, never silently dropped)."""
+    if n == 0:
+        return "no_archive_data"
+    flags = []
+    if last < "20260601":
+        flags.append(f"ends_{last[:4]}-{last[4:6]}")
+    if first > "20171231":
+        flags.append(f"starts_{first[:4]}")
+    if n < 24:
+        flags.append("thin")
+    return ",".join(flags) or "ok"
 
 
 def load_plan(doc_id: str) -> list[Snapshot]:

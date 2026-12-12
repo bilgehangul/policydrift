@@ -23,7 +23,8 @@
 - **Language gate:** English-stopword share < 0.15 → `not_english` (no extra dependency).
 - **Verizon terms:** spec URL (`terms-conditions/overview`) is likely a hub page; added the Wireless Customer Agreement first.
 - **Redirect-following:** added current URLs found via archived 3xx Location headers (`results/redirect_targets.csv`) for Snapchat, Midjourney, Roblox, Epic, Uber, DoorDash, Walmart, Tinder.
-- **Life360:** excluded from the Wayback Machine (CDX 403); no data. Kept in dataset, flagged.
+- **Life360 → Waze:** Life360 is excluded from the Wayback Machine (CDX 403); replaced by Waze per user (waze.com/legal + support.google.com/waze since late 2023).
+- **Coverage flags:** `discovery.csv:coverage_flag` = ok / starts_YYYY / ends_YYYY-MM / thin / no_archive_data. No-data docs (T-Mobile terms, Robinhood terms, Starlink privacy) are kept and flagged, not dropped.
 - **WhatsApp pre-2018:** privacy and terms shared one page; not tracked, to avoid mixing documents.
 
 ## Open questions for the user
@@ -37,3 +38,4 @@
 - 2026-12-12: APIM rate limit is **per key** → key pool enabled (still measure at Checkpoint 3).
 - 2026-12-12: Repo = https://github.com/bilgehangul/policydrift (git initialized, remote set, nothing committed yet).
 - 2026-12-12: archive.org contact = repo URL (no email).
+- 2026-12-12: Checkpoint 1 feedback: Verizon customer agreement OK; flag no-data docs; replace Life360 with a popular app (→ Waze).
