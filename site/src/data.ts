@@ -1,4 +1,4 @@
-import type { CompanyDetail, CompanyIndexEntry, Summary } from "./types";
+import type { CompanyDetail, CompanyIndexEntry, Highlight, Summary } from "./types";
 
 const cache = new Map<string, Promise<unknown>>();
 function getJSON<T>(path: string): Promise<T> {
@@ -16,3 +16,4 @@ export const loadIndex = () => getJSON<CompanyIndexEntry[]>("companies.json");
 export const loadCompany = (id: string) => getJSON<CompanyDetail>(`companies/${encodeURIComponent(id)}.json`);
 export const loadMethodology = () =>
   fetch(`${import.meta.env.BASE_URL}data/methodology.md`).then((r) => (r.ok ? r.text() : ""));
+export const loadHighlights = () => getJSON<Highlight[]>("highlights.json").catch(() => [] as Highlight[]);

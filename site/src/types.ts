@@ -127,3 +127,11 @@ export const CATEGORY_LABELS: Record<string, string> = {
   pricing_payment_auto_renewal: "Pricing & auto-renewal",
   other: "Other",
 };
+
+/** data/highlights.json : up to ~60 clear, quoted changes for the ticker and the "Spot the catch" game */
+export interface Highlight {
+  company_id: string;
+  company: string;
+  doc_type: DocType;
+  change: ChangeCard;
+}

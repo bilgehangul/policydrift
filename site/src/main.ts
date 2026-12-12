@@ -17,7 +17,9 @@ document.getElementById("theme-toggle")!.addEventListener("click", () => {
   setTheme(cur === "dark" ? "light" : "dark");
 });
 
+document.getElementById("dl-date")!.textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 loadSummary().then((s) => {
+  document.getElementById("dl-left")!.textContent = `Vol. I · ${s.scope === "pilot" ? "Pilot edition" : "Full edition"} · ${s.totals.companies} companies tracked`;
   if (s.sample) document.getElementById("sample-banner")!.hidden = false;
   const note = document.getElementById("scope-note");
   if (note) note.textContent = s.scope === "pilot" ? "Pilot study · results are preliminary." : "";

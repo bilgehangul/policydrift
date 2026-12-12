@@ -2,7 +2,7 @@ import { loadCompany, loadSummary } from "../data";
 import type { CompanyDetail, DocType, DocumentDetail, Impact } from "../types";
 import { CATEGORY_LABELS } from "../types";
 import { timelineChart, segmentedBar, wireTips } from "../components/charts";
-import { changeCard } from "../components/card";
+import { changeCard, stampHTML } from "../components/card";
 import { DOC_LABEL, IMPACT_LABEL, coverageText, esc, fmtDate, fmtInt, fmtMinutes, fmtMonth, fmtPct, monogram, signedPct } from "../util";
 
 type Tab = "timeline" | "changes";
@@ -97,7 +97,22 @@ export async function companyView(root: HTMLElement, id: string, params: URLSear
         <span><i style="background:linear-gradient(90deg,var(--worse) 50%,var(--better) 50%);border-radius:50%"></i>Mixed</span>
         <span><i style="background:var(--card);border:1.5px solid var(--ink-2);border-radius:50%"></i>First version</span>
         <span class="muted">Line = length in words. Click a dot to see what changed.</span></div>
+      <div class="machine">
+        <div><div class="label">Time machine</div><div class="machine-date">${fmtMonth(vs[st.v].date)}</div></div>
+        <div><input type="range" min="0" max="${vs.length - 1}" value="${st.v}" step="1" aria-label="Scrub through versions">
+          <div class="stack" aria-hidden="true">${(() => { const mx = Math.max(...vs.map((x) => x.words)); return vs.map((x) => `<i data-i="${x.idx}" class="${x.idx === st.v ? "on" : x.idx < st.v! ? "past" : ""}" style="height:${Math.max(8, (x.words / mx) * 100)}%"></i>`).join(""); })()}</div></div>
+        <div class="machine-words">${fmtInt(vs[st.v].words)} words<br>${fmtMinutes(vs[st.v].reading_minutes)} to read</div>
+      </div>
       <div id="tl"></div><div id="tl-table"></div><div id="vp"></div>`;
+    const go = (i: number) => { st.v = i; drawTimeline(host, d); syncURL(); };
+    host.querySelector<HTMLInputElement>(".machine input")!.addEventListener("change", (e) => go(+(e.target as HTMLInputElement).value));
+    host.querySelector<HTMLInputElement>(".machine input")!.addEventListener("input", (e) => {
+      const i = +(e.target as HTMLInputElement).value;
+      host.querySelector(".machine-date")!.textContent = fmtMonth(vs[i].date);
+      host.querySelector(".machine-words")!.innerHTML = `${fmtInt(vs[i].words)} words<br>${fmtMinutes(vs[i].reading_minutes)} to read`;
+      host.querySelectorAll<HTMLElement>(".stack i").forEach((b) => b.className = +b.dataset.i! === i ? "on" : +b.dataset.i! < i ? "past" : "");
+    });
+    host.querySelectorAll<HTMLElement>(".stack i").forEach((b) => b.addEventListener("click", () => go(+b.dataset.i!)));
     const tl = timelineChart(host.querySelector("#tl")!, vs, {
       from: summary.study_window.from, to: summary.study_window.to, selected: st.v,
       onSelect: (i) => { st.v = i; drawTimeline(host, d); syncURL(); host.querySelector("#vp")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); },
@@ -113,7 +128,7 @@ export async function companyView(root: HTMLElement, id: string, params: URLSear
     host.innerHTML = `<div class="version-panel">
       <div class="version-head">
         <div class="version-date">${fmtDate(v.date)}</div>
-        ${v.verdict ? `<span class="badge ${v.verdict}">${IMPACT_LABEL[v.verdict]}</span>` : ""}
+        ${v.verdict ? stampHTML(v.verdict) : ""}
         <div class="version-nav">
           <button class="icon-btn" data-step="-1" ${v.idx === 0 ? "disabled" : ""} aria-label="Previous version">← Prev</button>
           <button class="icon-btn" data-step="1" ${v.idx === d.versions.length - 1 ? "disabled" : ""} aria-label="Next version">Next →</button>

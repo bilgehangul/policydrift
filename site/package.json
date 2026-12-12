@@ -15,6 +15,10 @@
     "vite": "^6.0.0"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/archivo-narrow": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/unifrakturmaguntia": "^5.3.1",
     "marked": "^15.0.0"
   }
 }

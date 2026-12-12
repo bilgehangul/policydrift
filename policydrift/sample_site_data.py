@@ -168,6 +168,16 @@ def build(out_dir: Path, seed: int = 7) -> None:
                               ("ai_model_training", "content_license_ip", "dispute_resolution_arbitration_class_action")][:3],
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1))
+    names = {c[0]: c[1] for c in COMPANIES}
+    hl = []
+    for f in sorted((out_dir / "companies").glob("*.json")):
+        co = json.loads(f.read_text())
+        for d in co["docs"]:
+            for c in d["changes"]:
+                if c["severity"] >= 2 and c["evidence_old"] and c["evidence_new"]:
+                    hl.append({"company_id": co["id"], "company": names[co["id"]], "doc_type": d["doc_type"], "change": c})
+    rng.shuffle(hl)
+    (out_dir / "highlights.json").write_text(json.dumps(hl[:60], indent=1))
 
 
 if __name__ == "__main__":

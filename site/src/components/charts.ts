@@ -83,7 +83,8 @@ export function timelineChart(
     const { max, step } = niceMax(Math.max(...versions.map((v) => v.words)) * 1.08);
     const Y = (w: number) => m.t + ih - (w / max) * ih;
 
-    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Document length in words over time, with one dot per version">`;
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Document length in words over time, with one dot per version">
+      <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--ink)" stroke-width="1.2" opacity=".16"/></pattern></defs>`;
     // grid + y ticks
     for (let v = 0; v <= max; v += step) {
       s += `<g class="tick"><line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" class="tnum">${tickFmt(v)}</text></g>`;
