@@ -93,6 +93,12 @@ class KeyPool:
             b.cooldown_until = time.monotonic() + seconds
             b.n_429 += 1
 
+    def cool_all(self, seconds: float) -> None:
+        with self.lock:
+            until = time.monotonic() + seconds
+            for b in self.buckets:
+                b.cooldown_until = max(b.cooldown_until, until)
+
     def report(self) -> list[dict]:
         return [{"key": f"#{b.idx}", "calls": b.calls, "tokens": b.used_total, "429s": b.n_429} for b in self.buckets]
 
@@ -127,7 +133,7 @@ class LLMClient:
         return f"{tag}__{h}" if tag else h
 
     def complete(self, system: str, user: str, schema: dict | None = None, *, tag: str = "",
-                 max_tokens: int = 8000, attempts: int = 6) -> dict:
+                 max_tokens: int = 8000, attempts: int = 8) -> dict:
         """One analysis call. Returns parsed JSON (if schema) or {"text": ...}, plus "_usage"."""
         ck = self.cache_key(system, user, schema, tag)
         path = self.cache_dir / f"{ck}.json"
@@ -164,8 +170,12 @@ class LLMClient:
                 continue
             except anthropic.APIStatusError as e:
                 if e.status_code in (502, 503, 504, 529):
+                    # Backend overload / circuit breaker is shared by every key: pause the whole pool.
+                    wait = min(120, max(_retry_after(e) or 0, 10 * 2 ** min(attempt, 3))) + random.random() * 5
+                    log.warning("%s from backend; pausing all keys %.0fs", e.status_code, wait)
                     self.pool.settle(b, est, 0)
-                    time.sleep(min(60, 2 ** attempt + random.random()))
+                    self.pool.cool_all(wait)
+                    time.sleep(wait)
                     last_err = e
                     continue
                 raise LLMError(f"{e.status_code}: {str(e)[:300]}") from e
@@ -192,8 +202,24 @@ class LLMClient:
 
 
 def _retry_after(e: anthropic.APIStatusError) -> float | None:
+    """Retry-After as seconds or HTTP date (header or, for APIM circuit breakers, the message text)."""
+    import re
+    from email.utils import parsedate_to_datetime
+    from datetime import datetime, timezone
+    v = None
     try:
         v = e.response.headers.get("retry-after")
-        return float(v) if v else None
     except Exception:
+        pass
+    if not v:
+        m = re.search(r"Retry-After:\s*([^.)\n]+GMT)", str(e))
+        v = m.group(1) if m else None
+    if not v:
         return None
+    try:
+        return max(0.0, float(v))
+    except ValueError:
+        try:
+            return max(0.0, (parsedate_to_datetime(v) - datetime.now(timezone.utc)).total_seconds())
+        except Exception:
+            return None
