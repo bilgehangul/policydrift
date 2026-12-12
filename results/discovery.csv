@@ -2,7 +2,7 @@ doc_id,company,doc_type,pilot,n_monthly_snapshots,first,last,n_urls_configured,n
 google__privacy,Google,privacy,True,132,20160102,20261201,3,2,verified,https://policies.google.com/privacy | https://www.google.com/policies/privacy/,ok
 google__terms,Google,terms,True,132,20160101,20261201,3,3,verified,https://policies.google.com/terms | https://www.google.com/policies/terms/ | https://www.google.com/intl/en/policies/terms/,ok
 youtube__terms,YouTube,terms,False,132,20160101,20261201,2,1,verified,https://www.youtube.com/t/terms,ok
-meta__privacy,Meta / Facebook,privacy,True,132,20160108,20261201,5,2,verified,https://www.facebook.com/privacy/policy | https://www.facebook.com/policy.php,ok
+meta__privacy,Meta / Facebook,privacy,True,132,20160108,20261201,6,3,verified,https://m.facebook.com/privacy/policy/ | https://www.facebook.com/privacy/policy | https://www.facebook.com/policy.php,ok
 meta__terms,Meta / Facebook,terms,True,132,20160108,20261201,3,2,verified,https://www.facebook.com/terms.php | https://www.facebook.com/legal/terms,ok
 instagram__privacy,Instagram,privacy,False,132,20160101,20261204,4,3,verified,https://privacycenter.instagram.com/policy | https://help.instagram.com/519522125107875 | https://help.instagram.com/155833707900388,ok
 instagram__terms,Instagram,terms,False,112,20160101,20261203,2,2,verified,https://help.instagram.com/581066165581870 | https://www.instagram.com/about/legal/terms/,ok

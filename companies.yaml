@@ -42,6 +42,7 @@ companies:
     docs:
       privacy:
         urls:
+          - m.facebook.com/privacy/policy/   # server-rendered; desktop page is JS-only from 2022
           - www.facebook.com/privacy/policy
           - www.facebook.com/privacy/policy/
           - www.facebook.com/policy.php

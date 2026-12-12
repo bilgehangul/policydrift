@@ -44,3 +44,10 @@ def test_parse_last_updated_formats():
 
 def test_detect_problem_short():
     assert detect_problem("tiny page", 2) == "too_short"
+
+
+def test_last_updated_from_page_header_when_main_text_drops_it():
+    body = " ".join(["We collect information to provide better services to all our users."] * 40)
+    html = f"""<html><body><header><div>Effective</div><div>Sep 10, 2026</div></header>
+    <main><article><h1>Privacy Policy</h1><p>{body}</p></article></main></body></html>"""
+    assert extract(html).last_updated == "2026-09-10"

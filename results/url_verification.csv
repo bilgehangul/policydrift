@@ -7,6 +7,7 @@ google__terms,https://www.google.com/policies/terms/,exact,9407,20160101,2026121
 google__terms,https://www.google.com/intl/en/policies/terms/,exact,58622,20160104,20261209,,verified
 youtube__terms,https://www.youtube.com/t/terms,exact,227883,20160101,20261212,,verified
 youtube__terms,https://www.youtube.com/static?template=terms,exact,5247,20160104,20261211,,verified
+meta__privacy,https://m.facebook.com/privacy/policy/,exact,1273,20220513,20260915,,verified
 meta__privacy,https://www.facebook.com/privacy/policy,exact,23443,20220512,20261212,,verified
 meta__privacy,https://www.facebook.com/privacy/policy/,exact,23443,20220512,20261212,,verified
 meta__privacy,https://www.facebook.com/policy.php,exact,3669,20160108,20261121,,verified

@@ -126,6 +126,23 @@ def parse_last_updated(text: str) -> str | None:
     return None
 
 
+def _date_from_page(html: str) -> str | None:
+    """Fallback: the 'Effective/Last updated' line often sits in a header that main-text extraction drops."""
+    try:
+        soup = BeautifulSoup(html, "lxml")
+        for bad in soup(["script", "style", "noscript"]):
+            bad.decompose()
+        lines = [ln.strip() for ln in soup.get_text("\n").splitlines() if ln.strip()]
+        # Join a bare label ("Effective", "Last updated:") with the following line holding the date.
+        joined = [f"{a} {b}" if _BARE_LABEL_RE.fullmatch(a) else a for a, b in zip(lines, lines[1:] + [""])]
+        return parse_last_updated(normalize("\n".join(joined)))
+    except Exception:
+        return None
+
+
+_BARE_LABEL_RE = re.compile(r"(?i)(last\s+(updated|modified|revised)|effective(\s+date)?|updated|revised)\s*:?")
+
+
 def detect_problem(text: str, n_words: int) -> str | None:
     """Content-level quality gates (length-vs-median is applied later, per document)."""
     if n_words < settings.min_words:
@@ -151,6 +168,6 @@ def extract(raw: bytes | str, url: str | None = None) -> Extracted:
     compare = core_text(strip_date_lines(text))
     n = len(words(compare))
     return Extracted(
-        text=text, compare_text=compare, last_updated=parse_last_updated(text),
+        text=text, compare_text=compare, last_updated=parse_last_updated(text) or _date_from_page(html),
         method=method, n_words=n, problem=detect_problem(compare, n),
     )
