@@ -82,3 +82,12 @@ def test_penalize_pauses_everyone():
     rl.wait(); rl.penalize(0.2)
     t0 = time.monotonic(); rl.wait()
     assert time.monotonic() - t0 >= 0.15
+
+
+def test_thin_yearly_latest_per_year_with_priority_and_fallbacks():
+    from policydrift.wayback import thin_yearly
+    a = [{"timestamp": t, "original": "a"} for t in ("20200105000000", "20201201000000", "20210301000000")]
+    b = [{"timestamp": t, "original": "b"} for t in ("20201215000000", "20220601000000")]
+    out = thin_yearly([("a", a), ("b", b)])
+    assert [c[0].timestamp for c in out] == ["20201201000000", "20210301000000", "20220601000000"]
+    assert [s.timestamp for s in out[0]] == ["20201201000000", "20200105000000", "20201215000000"]

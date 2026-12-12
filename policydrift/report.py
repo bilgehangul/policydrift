@@ -91,6 +91,8 @@ def build(doc_ids: list[str], out: Path, seed: int = 1) -> None:
         lines.append("|---|---|---|---|---|---|---|")
         for _, r in v.iterrows():
             note = f"reverts to v{int(r.reverts_to)}" if pd.notna(r.reverts_to) else ""
+            if str(r.get("same_stated_date", "")) == "True":
+                note = (note + "; " if note else "") + "same stated date as previous: silent edit or page-format change"
             lines.append(f"| {r.version_idx} | {_ts(r.first_seen)} | {_ts(r.last_seen)} | {r.n_words:,} | {r.n_snapshots} | "
                          f"{r.last_updated if isinstance(r.last_updated, str) else ''} | {note} |")
         lines.append("")

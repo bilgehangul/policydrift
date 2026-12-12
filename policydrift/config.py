@@ -25,6 +25,7 @@ class Settings:
     # Wayback
     study_from: str = os.getenv("STUDY_FROM", "2016")
     wayback_min_interval: float = _f("WAYBACK_MIN_INTERVAL", 1.0)  # seconds between requests (global)
+    granularity: str = os.getenv("GRANULARITY", "year")  # "year" (latest snapshot per year) or "month"
     prefix_cap: int = int(os.getenv("PREFIX_CAP", 3000))
     contact: str = os.getenv("CONTACT", "").strip()
 

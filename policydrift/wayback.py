@@ -59,6 +59,10 @@ class Snapshot:
         return self.timestamp[:6]
 
     @property
+    def year(self) -> str:
+        return self.timestamp[:4]
+
+    @property
     def archive_url(self) -> str:
         return f"https://web.archive.org/web/{self.timestamp}id_/{self.original}"
 
@@ -233,6 +237,24 @@ def merge_and_thin(rows_by_url: list[tuple[str, list[dict]]]) -> list[Snapshot]:
             if cur is None or prio < cur[0] or (prio == cur[0] and s.timestamp < cur[1].timestamp):
                 best[s.month] = (prio, s)
     return [best[m][1] for m in sorted(best)]
+
+
+def thin_yearly(rows_by_url: list[tuple[str, list[dict]]], n_candidates: int = 4) -> list[list[Snapshot]]:
+    """One slot per calendar year: candidates ordered by URL priority, then latest first.
+
+    candidates[0] is the planned snapshot (latest capture of the year from the highest-priority URL
+    that has one); the rest are fallbacks used only if it fails a content check.
+    """
+    by_year: dict[str, list[tuple[int, Snapshot]]] = {}
+    for prio, (src, rows) in enumerate(rows_by_url):
+        for r in rows:
+            s = Snapshot(r["timestamp"], r["original"], r.get("digest", ""), src)
+            by_year.setdefault(s.year, []).append((prio, s))
+    out = []
+    for y in sorted(by_year):
+        cands = sorted(by_year[y], key=lambda t: (t[0], -int(t[1].timestamp)))
+        out.append([s for _, s in cands[:n_candidates]])
+    return out
 
 
 def redirect_target(client: WaybackClient, url: str) -> str | None:

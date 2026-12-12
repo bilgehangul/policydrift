@@ -35,6 +35,12 @@
 - **Flicker collapse:** A→B→A where B lasted ≤2 monthly snapshots is folded into A (archive variant flips); longer reverts stay flagged.
 - **Concurrency:** 4 fetch workers share one global ≤1 req/s limiter; 429/503 pauses all workers.
 
+- **Yearly sampling (user, 2026-12-12):** one snapshot per year = the latest capture of the year (`GRANULARITY=year`; `month` still supported). 11,118 → 1,059 snapshots. If the latest capture fails a content gate, the next-latest in that year is used; every swap is logged in `results/snapshot_substitutions.csv`. Flicker collapse is off in yearly mode (a revert across years is real). Change dates are therefore known to within a year; the doc's own "effective" date gives finer dating.
+- **Meta privacy** uses `m.facebook.com/privacy/policy/` first (server-rendered; desktop page is JS-only since 2022).
+- **Effective date** falls back to the full page text when main-text extraction drops the header.
+- **Hard-wrapped HTML** (Xfinity) is unwrapped in `normalize`, so reflowed text doesn't look like a rewrite (Xfinity terms 2018→19: 66% → 13% changed).
+- **`same_stated_date` flag:** consecutive versions with the same stated effective date but different text: either a silent edit or a page-format change (e.g. Meta 2025 mobile page with expanded sections). Kept and flagged; the LLM step classifies.
+
 ## Site decisions (user-driven)
 
 - Editorial "Redline" newspaper design; service page tabs Timeline + diff / Change cards; built directly (no prototype).
@@ -45,7 +51,7 @@
 
 ## Open questions for the user
 
-- Checkpoint 2 approval → then full 60-company fetch (~3 h) + Stage C.
+- Checkpoint 2 approval → then full 60-company yearly fetch (~20–45 min) + Stage C.
 
 ## User feedback log
 
@@ -56,3 +62,4 @@
 - 2026-12-12: Checkpoint 1 feedback: Verizon customer agreement OK; flag no-data docs; replace Life360 with a popular app (→ Waze).
 - 2026-12-12: 10 APIM keys added to `.env`; commits/pushes authorized.
 - 2026-12-12: UI is a priority: editorial tone, tabbed service page, real site. Then: less "AI-generated" look → newspaper fonts, interactive; then: no NYT-like font, red highlight not strike-through, no sliding banner, add logos.
+- 2026-12-12: Use only the latest snapshot of each year (monthly was too much).

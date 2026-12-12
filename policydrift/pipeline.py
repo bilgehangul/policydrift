@@ -15,7 +15,7 @@ from .config import settings
 from .extract import extract
 from .textutils import text_hash
 from .versions import SnapText, build_versions, threshold_sensitivity
-from .wayback import Snapshot, WaybackClient, WaybackError, discover_url, merge_and_thin
+from .wayback import Snapshot, WaybackClient, WaybackError, discover_url, merge_and_thin, thin_yearly
 
 log = logging.getLogger(__name__)
 
@@ -56,14 +56,19 @@ def discover(docs: list[Doc], client: WaybackClient) -> pd.DataFrame:
                 "first": rows[0]["timestamp"][:8] if rows else "", "last": rows[-1]["timestamp"][:8] if rows else "",
                 "latest_status_any": latest_any, "status": status,
             })
-        snaps = merge_and_thin(per_url)
-        p = plan_path(doc.doc_id)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps([asdict(s) for s in snaps], indent=0), encoding="utf-8")
+        if settings.granularity == "year":
+            cands = thin_yearly(per_url)
+            snaps = [c[0] for c in cands]
+            fallback_path(doc.doc_id).parent.mkdir(parents=True, exist_ok=True)
+            fallback_path(doc.doc_id).write_text(
+                json.dumps({c[0].year: [asdict(x) for x in c[1:]] for c in cands}, indent=0), encoding="utf-8")
+        else:
+            snaps = merge_and_thin(per_url)
+        save_plan(doc.doc_id, snaps)
         contributing = sorted({s.source_url for s in snaps}, key=doc.urls.index)
         doc_rows.append({
             "doc_id": doc.doc_id, "company": doc.company, "doc_type": doc.doc_type, "pilot": doc.pilot,
-            "n_monthly_snapshots": len(snaps),
+            "n_snapshots": len(snaps),
             "first": snaps[0].timestamp[:8] if snaps else "", "last": snaps[-1].timestamp[:8] if snaps else "",
             "n_urls_configured": len(doc.urls), "n_urls_contributing": len(contributing),
             "current_url_status": url_rows[-len(doc.urls)]["status"] if doc.urls else "",
@@ -87,9 +92,19 @@ def coverage_flag(n: int, first: str, last: str) -> str:
         flags.append(f"ends_{last[:4]}-{last[4:6]}")
     if first > "20171231":
         flags.append(f"starts_{first[:4]}")
-    if n < 24:
+    if n < (24 if settings.granularity == "month" else 6):
         flags.append("thin")
     return ",".join(flags) or "ok"
+
+
+def fallback_path(doc_id: str) -> Path:
+    return settings.data_dir / "plan" / f"{doc_id}.fallback.json"
+
+
+def save_plan(doc_id: str, snaps: list[Snapshot]) -> None:
+    p = plan_path(doc_id)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps([asdict(s) for s in snaps], indent=0), encoding="utf-8")
 
 
 def load_plan(doc_id: str) -> list[Snapshot]:
@@ -129,7 +144,52 @@ def fetch(docs: list[Doc], client: WaybackClient, workers: int = 4) -> dict[str,
             except Exception as e:  # keep going; failures are logged and retried on the next run
                 log.error("fetch failed %s %s: %s", doc_id, s.timestamp, e)
                 stats["failed"] += 1
+    if settings.granularity == "year":
+        stats["substituted"] = substitute_bad_snapshots(docs, client)
     return stats
+
+
+def _content_problem(client: WaybackClient, doc_id: str, s: Snapshot) -> str | None:
+    p = client.raw_path(doc_id, s.timestamp)
+    if not p.exists():
+        return "fetch_failed"
+    return extract(client.fetch(doc_id, s), s.original).problem
+
+
+def substitute_bad_snapshots(docs: list[Doc], client: WaybackClient) -> int:
+    """Yearly mode: if a year's planned snapshot fails a content gate (error page, not English, too short...),
+    try that year's fallbacks (next-latest captures) and swap in the first good one.
+    Every swap is logged to results/snapshot_substitutions.csv; a year with no good capture keeps its
+    original snapshot, which the quality gates then exclude and report."""
+    out_path = settings.results_dir / "snapshot_substitutions.csv"
+    old = pd.read_csv(out_path, dtype=str) if out_path.exists() else pd.DataFrame()
+    done_docs = {d.doc_id for d in docs}
+    rows = [r for r in old.to_dict("records") if r.get("doc_id") not in done_docs] if len(old) else []
+    n = 0
+    for doc in tqdm([d for d in docs if not d.same_as], desc="check", unit="doc"):
+        fb = json.loads(fallback_path(doc.doc_id).read_text(encoding="utf-8")) if fallback_path(doc.doc_id).exists() else {}
+        plan, changed = load_plan(doc.doc_id), False
+        for i, s in enumerate(plan):
+            problem = _content_problem(client, doc.doc_id, s)
+            if not problem:
+                continue
+            for cand in (Snapshot(**d) for d in fb.get(s.year, [])):
+                try:
+                    if not client.raw_path(doc.doc_id, cand.timestamp).exists():
+                        client.fetch(doc.doc_id, cand)
+                    p2 = _content_problem(client, doc.doc_id, cand)
+                except Exception as e:
+                    p2 = f"fetch_failed:{e}"
+                rows.append({"doc_id": doc.doc_id, "year": s.year, "rejected": s.timestamp, "reason": problem,
+                             "tried": cand.timestamp, "tried_result": p2 or "ok"})
+                if not p2:
+                    plan[i], changed = cand, True
+                    n += 1
+                    break
+        if changed:
+            save_plan(doc.doc_id, plan)
+    pd.DataFrame(rows).to_csv(out_path, index=False)
+    return n
 
 
 # ---------------- extract ----------------
@@ -165,13 +225,15 @@ def versions(docs: list[Doc], client: WaybackClient) -> tuple[pd.DataFrame, pd.D
         vs, xs = build_versions(snaps)
         vdir = text_dir(doc.doc_id) / "versions"
         vdir.mkdir(parents=True, exist_ok=True)
+        for old in vdir.glob("v*.txt"):
+            old.unlink()
         for v in vs:
             (vdir / f"v{v.version_idx:03d}_{v.first_seen}.txt").write_text(v.text, encoding="utf-8")
             v_rows.append(v.row())
         x_rows += [asdict(x) for x in xs]
         for thr, n in threshold_sensitivity(snaps).items():
             sens_rows.append({"doc_id": doc.doc_id, "noise_threshold": thr, "n_versions": n})
-    vdf, xdf, sdf = pd.DataFrame(v_rows), pd.DataFrame(x_rows), pd.DataFrame(sens_rows)
+    vdf, xdf, sdf = pd.DataFrame(v_rows), pd.DataFrame(x_rows, columns=["doc_id", "timestamp", "url", "reason", "n_words"]), pd.DataFrame(sens_rows)
     vdf.to_csv(settings.results_dir / "versions_basic.csv", index=False)
     xdf.to_csv(settings.results_dir / "excluded_snapshots.csv", index=False)
     sdf.to_csv(settings.results_dir / "noise_sensitivity.csv", index=False)

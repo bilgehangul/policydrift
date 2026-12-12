@@ -36,6 +36,8 @@ class Version:
     reverts_to: int | None = None  # set when text equals an earlier (non-adjacent) version
     text: str = field(default="", repr=False)
 
+    same_stated_date: bool = False
+
     def row(self) -> dict:
         d = asdict(self)
         d.pop("text")
@@ -71,7 +73,8 @@ def is_noise(old_text: str, new_text: str, threshold: float) -> bool:
 
 
 def build_versions(snaps: list[SnapText], noise_threshold: float | None = None,
-                   min_length_ratio: float | None = None) -> tuple[list[Version], list[Exclusion]]:
+                   min_length_ratio: float | None = None,
+                   collapse: bool | None = None) -> tuple[list[Version], list[Exclusion]]:
     thr = settings.noise_token_threshold if noise_threshold is None else noise_threshold
     ok, excluded = apply_quality_gates(snaps, min_length_ratio)
     versions: list[Version] = []
@@ -94,7 +97,15 @@ def build_versions(snaps: list[SnapText], noise_threshold: float | None = None,
             last_seen=s.timestamp, url=s.url, n_words=s.n_words, last_updated=s.last_updated,
             reverts_to=reverts, text=s.compare_text,
         ))
-    return collapse_flicker(versions), excluded
+    # A one-snapshot A->B->A blip is archive noise at monthly resolution, but a real (if reverted)
+    # change when each snapshot stands for a whole year.
+    for prev, v in zip(versions, versions[1:]):
+        # Same stated effective date, different text: usually a page-format change (expanded sections,
+        # mobile vs desktop), not a new policy. Kept, but flagged for the LLM step and the report.
+        v.same_stated_date = bool(v.last_updated and v.last_updated == prev.last_updated)
+    if collapse is None:
+        collapse = settings.granularity == "month"
+    return (collapse_flicker(versions) if collapse else versions), excluded
 
 
 def collapse_flicker(versions: list[Version], max_snaps: int = 2) -> list[Version]:

@@ -44,9 +44,25 @@ def normalize(text: str) -> str:
     lines = [_WS_RE.sub(" ", ln).strip() for ln in text.split("\n")]
     out: list[str] = []
     for ln in lines:
-        if ln or (out and out[-1]):
+        if ln and out and _is_wrapped(out[-1], ln):
+            out[-1] = f"{out[-1]} {ln}"  # undo hard wrapping inside a paragraph
+        elif ln or (out and out[-1]):
             out.append(ln)
     return "\n".join(out).strip()
+
+
+_BLOCK_START_RE = re.compile(r"^(#|- |\||\d+[.)]\s|[A-Z]\.\s|\(?[a-z0-9]{1,3}\)\s)")
+
+
+def _is_wrapped(prev: str, cur: str) -> bool:
+    """True when `cur` continues the sentence `prev` was cut off in (hard-wrapped source HTML)."""
+    if not prev or prev.startswith(("#", "|")) or _BLOCK_START_RE.match(cur):
+        return False
+    if prev[-1] in ".!?:;":
+        return False
+    if cur[0].islower() or cur[0] in "\"'(":
+        return True
+    return len(prev) > 40 and (prev[-1].islower() or prev[-1] == ",")
 
 
 def strip_date_lines(text: str) -> str:

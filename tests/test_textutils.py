@@ -43,3 +43,13 @@ def test_hash_stable():
 def test_english_ratio():
     assert english_ratio("We collect the information that you provide to us.") > 0.3
     assert english_ratio("Recopilamos la información que usted nos proporciona.") < 0.15
+
+
+def test_normalize_unwraps_hard_wrapped_paragraphs():
+    from policydrift.textutils import normalize
+    t = ("Service(s) will be provided to you and all persons who use the Service and/or Xfinity\n"
+         "Equipment on the terms set forth in this\nAgreement, by an affiliate providing such service (\"Comcast,\" or\n"
+         "\"our\").\n## Contact Us\nYou can contact us.\n- item one\n- item two")
+    out = normalize(t).split("\n")
+    assert out[0].endswith('("Comcast," or "our").')
+    assert out[1:] == ["## Contact Us", "You can contact us.", "- item one", "- item two"]

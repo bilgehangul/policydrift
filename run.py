@@ -32,8 +32,8 @@ def _setup_logging(verbose: bool) -> None:
 
 
 def estimate_fetch(df: pd.DataFrame) -> str:
-    n = int(df["n_monthly_snapshots"].sum())
-    return (f"{len(df)} documents, {n} monthly snapshots to fetch. "
+    n = int(df["n_snapshots"].sum())
+    return (f"{len(df)} documents, {n} snapshots to fetch ({settings.granularity}ly). "
             f"At 1 req/s: {n / 3600:.1f} h (floor). Realistic at ~2.5 s/req sequential: {n * 2.5 / 3600:.1f} h.")
 
 
@@ -70,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "discover":
             df = pipeline.discover(docs, client)
-            print(df[["doc_id", "n_monthly_snapshots", "first", "last", "current_url_status", "n_urls_contributing"]]
+            print(df[["doc_id", "n_snapshots", "first", "last", "current_url_status", "n_urls_contributing"]]
                   .to_string(index=False))
             print(estimate_fetch(df))
         elif args.command == "fetch":
