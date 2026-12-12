@@ -222,3 +222,19 @@ def merge_and_thin(rows_by_url: list[tuple[str, list[dict]]]) -> list[Snapshot]:
             if cur is None or prio < cur[0] or (prio == cur[0] and s.timestamp < cur[1].timestamp):
                 best[s.month] = (prio, s)
     return [best[m][1] for m in sorted(best)]
+
+
+def redirect_target(client: WaybackClient, url: str) -> str | None:
+    """Location header of the most recent archived 3xx capture of `url`, if any."""
+    tail = client.cdx(url, status_filter=False, collapse=None, limit=-5)
+    redirects = [r for r in tail if r["statuscode"].startswith("3")]
+    if not redirects:
+        return None
+    r = redirects[-1]
+    client.limiter.wait()
+    client.requests_made += 1
+    resp = client._http.get(f"https://web.archive.org/web/{r['timestamp']}id_/{r['original']}", follow_redirects=False)
+    loc = resp.headers.get("location") or resp.headers.get("x-archive-orig-location")
+    if loc and "/web/" in loc and ("web.archive.org" in loc or loc.startswith("/web/")):
+        loc = loc.split("/web/", 1)[1].split("/", 1)[1]  # archive-rewritten -> original URL
+    return loc

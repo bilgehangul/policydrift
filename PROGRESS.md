@@ -3,7 +3,7 @@
 | Checkpoint | Status |
 |---|---|
 | Stage A: scaffold + data-collection code | ✅ built, 29 offline tests passing |
-| 🛑 Checkpoint 1: data-side code review | ⏳ waiting for user review |
+| 🛑 Checkpoint 1: data-side code review | ⏳ discovery done (10,933 monthly snapshots); waiting for user review |
 | Stage B: pilot fetch/extract/version (Google, Meta, Zoom, Xfinity, Anthropic) | not started |
 | 🛑 Checkpoint 2 | — |
 | Stage C: LLM layer (pilot) | not started |
@@ -22,6 +22,8 @@
 - **Reverts** (A→B→A, often A/B tests or extraction flips) are kept as versions but flagged with `reverts_to`.
 - **Language gate:** English-stopword share < 0.15 → `not_english` (no extra dependency).
 - **Verizon terms:** spec URL (`terms-conditions/overview`) is likely a hub page; added the Wireless Customer Agreement first.
+- **Redirect-following:** added current URLs found via archived 3xx Location headers (`results/redirect_targets.csv`) for Snapchat, Midjourney, Roblox, Epic, Uber, DoorDash, Walmart, Tinder.
+- **Life360:** excluded from the Wayback Machine (CDX 403); no data. Kept in dataset, flagged.
 - **WhatsApp pre-2018:** privacy and terms shared one page; not tracked, to avoid mixing documents.
 
 ## Open questions for the user
