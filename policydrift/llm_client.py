@@ -48,6 +48,7 @@ class KeyBucket:
     used_total: int = 0
     calls: int = 0
     n_429: int = 0
+    n_5xx: int = 0
 
     def __post_init__(self):
         self.tokens = self.rate_per_min
@@ -88,10 +89,13 @@ class KeyPool:
             b.used_total += actual
             b.calls += 1
 
-    def cool(self, b: KeyBucket, seconds: float) -> None:
+    def cool(self, b: KeyBucket, seconds: float, kind: str = "429") -> None:
         with self.lock:
-            b.cooldown_until = time.monotonic() + seconds
-            b.n_429 += 1
+            b.cooldown_until = max(b.cooldown_until, time.monotonic() + seconds)
+            if kind == "429":
+                b.n_429 += 1
+            else:
+                b.n_5xx += 1
 
     def cool_all(self, seconds: float) -> None:
         with self.lock:
@@ -100,7 +104,7 @@ class KeyPool:
                 b.cooldown_until = max(b.cooldown_until, until)
 
     def report(self) -> list[dict]:
-        return [{"key": f"#{b.idx}", "calls": b.calls, "tokens": b.used_total, "429s": b.n_429} for b in self.buckets]
+        return [{"key": f"#{b.idx}", "calls": b.calls, "tokens": b.used_total, "429s": b.n_429, "5xx": b.n_5xx} for b in self.buckets]
 
 
 class LLMError(RuntimeError):
@@ -163,22 +167,22 @@ class LLMClient:
                 self.pool.settle(b, est, 0)
                 last_err = e
                 continue
-            except (anthropic.InternalServerError, anthropic.APIConnectionError, anthropic.APITimeoutError) as e:
-                self.pool.settle(b, est, 0)
-                time.sleep(min(60, 2 ** attempt + random.random()))
-                last_err = e
-                continue
             except anthropic.APIStatusError as e:
-                if e.status_code in (502, 503, 504, 529):
-                    # Backend overload / circuit breaker is shared by every key: pause the whole pool.
+                if e.status_code >= 500:
+                    # Overload / circuit breaker on this key's backend: bench only this key,
+                    # the other keys have their own limits and keep working.
                     wait = min(120, max(_retry_after(e) or 0, 10 * 2 ** min(attempt, 3))) + random.random() * 5
-                    log.warning("%s from backend; pausing all keys %.0fs", e.status_code, wait)
+                    log.warning("%s on key #%d; benching it %.0fs", e.status_code, b.idx, wait)
                     self.pool.settle(b, est, 0)
-                    self.pool.cool_all(wait)
-                    time.sleep(wait)
+                    self.pool.cool(b, wait, kind="5xx")
                     last_err = e
                     continue
                 raise LLMError(f"{e.status_code}: {str(e)[:300]}") from e
+            except (anthropic.APIConnectionError, anthropic.APITimeoutError) as e:
+                self.pool.settle(b, est, 0)
+                self.pool.cool(b, min(60, 2 ** attempt + random.random()), kind="conn")
+                last_err = e
+                continue
 
             used = msg.usage.input_tokens + msg.usage.output_tokens
             self.pool.settle(b, est, used)
