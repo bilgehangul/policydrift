@@ -43,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pilot", action="store_true", help="pilot companies only")
     ap.add_argument("--companies", nargs="*", help="company ids from companies.yaml")
     ap.add_argument("--workers", type=int, default=4, help="concurrent fetches (global rate cap still applies)")
+    ap.add_argument("--exclude-docs", nargs="*", default=[], help="doc ids to leave out, e.g. airbnb__terms")
     ap.add_argument("--skip-sensitivity", action="store_true", help="versions: skip the noise-threshold table")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
@@ -62,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in ("llm-estimate", "analyze"):
         from policydrift import analysis
         from policydrift.llm_client import LLMClient, _keys
-        ids = [d.doc_id for d in docs if not d.same_as]
+        ids = [d.doc_id for d in docs if not d.same_as and d.doc_id not in set(args.exclude_docs)]
         if args.command == "llm-estimate":
             df = analysis.estimate(ids, keys=len(_keys()))
             print(df.to_string(index=False))

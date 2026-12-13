@@ -1,9 +1,9 @@
 /** Editable site copy and community settings. Nothing secret belongs here: this file ships to the browser. */
 
 export const AUTHOR = {
-  // TODO(owner): confirm or edit these lines; they appear on the About page.
+  // Shown on the About page (from the LinkedIn headline).
   name: "Bilgehan Gul",
-  line: "Student at George Mason University, building tools that make the fine print readable.",
+  line: "PhD in Cybersecurity Engineering, George Mason University (Fairfax, Virginia). Researches where AI and cybersecurity intersect.",
   github: "https://github.com/bilgehangul",
   linkedin: "https://www.linkedin.com/in/bilgehangul/",
 };
