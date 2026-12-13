@@ -52,19 +52,19 @@ export async function homeView(root: HTMLElement) {
 
   <section class="section"><div class="wrap">
     <div class="section-head"><h2>Who benefits from the changes?</h2></div>
-    <p class="section-sub">Each substantive change was rated by an AI model against a fixed rubric, citing the exact old and new wording. Readers can check every verdict and vote.</p>
+    <p class="section-sub">Each substantive change was rated by an AI model against a fixed rubric, citing the exact old and new wording. Readers can check every verdict and vote. Sectors are sorted by share rated worse; the number is how many changes each has (sectors with fewer than 15 are left out).</p>
     ${segmentedBar(s.impact, { tall: true, label: "All substantive changes" })}
     <div class="legend" style="margin-top:12px"><span><i class="seg-worse"></i>Worse for users · ${fmtInt(s.impact.worse)}</span><span><i class="seg-neutral"></i>Neutral · ${fmtInt(s.impact.neutral)}</span><span><i class="seg-better"></i>Better for users · ${fmtInt(s.impact.better)}</span></div>
     <div style="margin-top:32px; display:grid; gap:14px">
-      ${s.by_sector.sort((a, b) => b.worse / (b.worse + b.neutral + b.better || 1) - a.worse / (a.worse + a.neutral + a.better || 1))
-        .map((r) => `<div class="barlist-row"><div class="barlist-label">${esc(r.sector)}</div>${segmentedBar(r, { tall: false, label: r.sector })}</div>`).join("")}
+      ${s.by_sector.filter((r) => r.worse + r.neutral + r.better >= 15).sort((a, b) => b.worse / (b.worse + b.neutral + b.better || 1) - a.worse / (a.worse + a.neutral + a.better || 1))
+        .map((r) => `<div class="barlist-row"><div class="barlist-label">${esc(r.sector)} <span class="muted small tnum">${r.worse + r.neutral + r.better}</span></div>${segmentedBar(r, { tall: false, label: r.sector })}</div>`).join("")}
     </div>
   </div></section>
 
   <section class="section"><div class="wrap grid-2">
     <div>
       <p class="kicker">The AI era</p><h2>The AI-training clause arrives</h2>
-      <p class="section-sub">New or expanded permissions to use your data for AI models, by quarter first seen.</p>
+      <p class="section-sub">New or changed clauses about using your data to train AI models, by year.</p>
       <div id="ai-chart"></div><div id="ai-table"></div>
     </div>
     <div>
@@ -88,9 +88,8 @@ export async function homeView(root: HTMLElement) {
 
   spotTheCatch(root.querySelector("#game")!, hl);
   root.querySelector("#to-game")?.addEventListener("click", () => root.querySelector("#game")!.scrollIntoView({ behavior: "smooth", block: "start" }));
-  const ai = s.ai_by_quarter;
-  const aiChart = columnChart(root.querySelector("#ai-chart")!, ai.map((q) => ({
-    label: q.quarter.endsWith("Q1") ? q.quarter.slice(0, 4) : "", value: q.n, highlight: true, tipLabel: q.quarter.replace("Q", " Q"),
+  const aiChart = columnChart(root.querySelector("#ai-chart")!, s.by_year.map((y) => ({
+    label: String(y.year), value: y.ai_training_changes, highlight: true, tipLabel: String(y.year),
   })), { unit: "AI-training changes", labelEvery: 1 });
   root.querySelector("#ai-table")!.innerHTML = aiChart.table;
   wireTips(root);

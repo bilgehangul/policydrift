@@ -8,7 +8,7 @@ export const signedPct = (x: number): string => `${x >= 0 ? "+" : "−"}${Math.a
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const fmtMonth = (iso: string): string => { const [y, m] = iso.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
 export const fmtDate = (iso: string): string => { const [y, m, d] = iso.split("-"); return `${MONTHS[+m - 1]} ${+d}, ${y}`; };
-export const fmtMinutes = (m: number): string => (m >= 60 ? `${(m / 60).toFixed(1)} hrs` : `${Math.round(m)} min`);
+export const fmtMinutes = (m: number): string => (m >= 600 ? `${Math.round(m / 60)} hrs` : m >= 60 ? `${(m / 60).toFixed(1)} hrs` : `${Math.round(m)} min`);
 
 export const DOC_LABEL = { privacy: "Privacy Policy", terms: "Terms of Service" } as const;
 export const IMPACT_LABEL = { worse: "Worse for users", neutral: "Neutral", better: "Better for users", mixed: "Mixed" } as const;

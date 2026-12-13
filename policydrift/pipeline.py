@@ -205,7 +205,7 @@ def extract_doc(doc: Doc, client: WaybackClient) -> list[SnapText]:
         raw_p = client.raw_path(doc.doc_id, s.timestamp)
         if not raw_p.exists():
             continue
-        ex = extract(client.fetch(doc.doc_id, s), url=s.original)
+        ex = extract(client.fetch(doc.doc_id, s), url=s.original, stop_at=doc.stop_at)
         (tdir / f"{s.timestamp}.txt").write_text(ex.text, encoding="utf-8")
         out.append(SnapText(
             doc_id=doc.doc_id, timestamp=s.timestamp, url=s.original, compare_text=ex.compare_text,
@@ -234,8 +234,15 @@ def versions(docs: list[Doc], client: WaybackClient, sensitivity: bool = True) -
         for thr, n in (threshold_sensitivity(snaps).items() if sensitivity else ()):
             sens_rows.append({"doc_id": doc.doc_id, "noise_threshold": thr, "n_versions": n})
     vdf, xdf, sdf = pd.DataFrame(v_rows), pd.DataFrame(x_rows, columns=["doc_id", "timestamp", "url", "reason", "n_words"]), pd.DataFrame(sens_rows)
-    vdf.to_csv(settings.results_dir / "versions_basic.csv", index=False)
-    xdf.to_csv(settings.results_dir / "excluded_snapshots.csv", index=False)
+    # A subset run updates only its own docs' rows and keeps everyone else's.
+    done = {d.doc_id for d in docs}
+    for df_new, name in ((vdf, "versions_basic.csv"), (xdf, "excluded_snapshots.csv")):
+        path = settings.results_dir / name
+        if path.exists() and path.stat().st_size > 0:
+            old = pd.read_csv(path)
+            if "doc_id" in old.columns:
+                df_new = pd.concat([old[~old.doc_id.isin(done)], df_new], ignore_index=True)
+        df_new.to_csv(path, index=False)
     if sensitivity:  # keep the previous table when skipped
         sdf.to_csv(settings.results_dir / "noise_sensitivity.csv", index=False)
     return vdf, xdf, sdf

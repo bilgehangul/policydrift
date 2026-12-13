@@ -544,6 +544,13 @@ companies:
         urls:
           - www.airbnb.com/help/article/2908
           - www.airbnb.com/terms
+        # One page stacks the US/global, European and Australian terms (and in 2016/2019 a second copy).
+        # Keep only the first (non-European) version.
+        stop_at:
+          - '^#{1,3} (\*\*)?Terms of Service for (European|Australian) Users'
+          - '^(\*\*)?These Terms of Service for European Users'
+          - '^#{1,3} Additional Terms (Applicable to Business|for Experience Hosts)'
+          - '^#{1,2} Terms of Service\s*$'
 
   - id: paypal
     name: PayPal

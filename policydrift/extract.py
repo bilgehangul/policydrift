@@ -161,10 +161,23 @@ def detect_problem(text: str, n_words: int) -> str | None:
     return None
 
 
-def extract(raw: bytes | str, url: str | None = None) -> Extracted:
+def cut_at(text: str, stop_patterns: list[str], skip_lines: int = 15) -> str:
+    """Keep text up to the first line (after the first `skip_lines`) matching any stop pattern.
+    Used for pages that stack several documents, e.g. one terms page holding US, EU and Australian versions."""
+    if not stop_patterns:
+        return text
+    rx = re.compile("|".join(f"(?:{p})" for p in stop_patterns), re.I)
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if i >= skip_lines and rx.search(line):
+            return "\n".join(lines[:i]).rstrip()
+    return text
+
+
+def extract(raw: bytes | str, url: str | None = None, stop_at: list[str] | None = None) -> Extracted:
     html = raw if isinstance(raw, str) else decode_html(raw)
     txt, method = extract_main_text(html, url)
-    text = normalize(_drop_chrome(normalize(txt)))
+    text = cut_at(normalize(_drop_chrome(normalize(txt))), stop_at or [])
     compare = core_text(strip_date_lines(text))
     n = len(words(compare))
     return Extracted(

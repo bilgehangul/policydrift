@@ -51,3 +51,12 @@ def test_last_updated_from_page_header_when_main_text_drops_it():
     html = f"""<html><body><header><div>Effective</div><div>Sep 10, 2026</div></header>
     <main><article><h1>Privacy Policy</h1><p>{body}</p></article></main></body></html>"""
     assert extract(html).last_updated == "2026-09-10"
+
+
+def test_cut_at_keeps_first_regional_version():
+    from policydrift.extract import cut_at
+    head = "\n".join(f"intro line {i}" for i in range(16))
+    txt = head + "\n## Terms for everyone\nUS text here.\n## Terms of Service for European Users\nEU text."
+    out = cut_at(txt, [r"^#{1,3} Terms of Service for European Users"])
+    assert "US text here." in out and "EU text" not in out
+    assert cut_at(txt, []) == txt

@@ -23,6 +23,7 @@ class Doc:
     urls: list[str] = field(default_factory=list)
     same_as: str | None = None
     pilot: bool = False
+    stop_at: list[str] = field(default_factory=list)  # regexes: cut the text at the first matching line
 
     @property
     def doc_id(self) -> str:
@@ -42,7 +43,7 @@ def load_docs(path: Path | None = None) -> list[Doc]:
             docs.append(Doc(
                 company_id=c["id"], company=c["name"], sector=c["sector"], doc_type=doc_type,
                 urls=[norm_url(u) for u in d.get("urls", [])], same_as=d.get("same_as"),
-                pilot=bool(c.get("pilot", False)),
+                pilot=bool(c.get("pilot", False)), stop_at=list(d.get("stop_at", []) or []),
             ))
     return docs
 

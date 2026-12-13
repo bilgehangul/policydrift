@@ -39,7 +39,7 @@ def estimate_fetch(df: pd.DataFrame) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["discover", "fetch", "versions", "report", "estimate-fetch", "llm-estimate", "analyze"])
+    ap.add_argument("command", choices=["discover", "fetch", "versions", "report", "estimate-fetch", "llm-estimate", "analyze", "export-site"])
     ap.add_argument("--pilot", action="store_true", help="pilot companies only")
     ap.add_argument("--companies", nargs="*", help="company ids from companies.yaml")
     ap.add_argument("--workers", type=int, default=4, help="concurrent fetches (global rate cap still applies)")
@@ -74,6 +74,11 @@ def main(argv: list[str] | None = None) -> int:
         cdf, pdf = analysis.run(ids, llm, workers=args.workers)
         print(f"changes: {len(cdf)}, pairs: {len(pdf)}; stats: {llm.stats}")
         print(pd.DataFrame(llm.pool.report()).to_string(index=False))
+        return 0
+
+    if args.command == "export-site":
+        from policydrift.export_site import build as export
+        print(export())
         return 0
 
     if args.command == "report":

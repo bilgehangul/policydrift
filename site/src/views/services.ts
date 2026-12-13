@@ -21,7 +21,8 @@ export async function servicesView(root: HTMLElement) {
   const grid = root.querySelector<HTMLDivElement>("#grid")!;
   const draw = () => {
     const g = (c: typeof idx[number]) => { const p = c.docs.find((d) => d.doc_type === "privacy"); return p && p.words_first && p.words_last ? (p.words_last - p.words_first) / p.words_first : -1; };
-    const share = (c: typeof idx[number]) => c.n_changes ? c.impact.worse / c.n_changes : 0;
+    // Companies with fewer than 10 rated changes sort after the rest: a share from 1–2 changes says little.
+    const share = (c: typeof idx[number]) => c.n_changes ? c.impact.worse / c.n_changes - (c.n_changes < 10 ? 1 : 0) : -2;
     const list = idx.filter((c) => (sector === "All" || c.sector.startsWith(sector)) && c.name.toLowerCase().includes(q))
       .sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "growth" ? g(b) - g(a) : sort === "changes" ? b.n_changes - a.n_changes : share(b) - share(a));
     grid.innerHTML = list.length ? list.map((c) => {
