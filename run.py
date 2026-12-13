@@ -43,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pilot", action="store_true", help="pilot companies only")
     ap.add_argument("--companies", nargs="*", help="company ids from companies.yaml")
     ap.add_argument("--workers", type=int, default=4, help="concurrent fetches (global rate cap still applies)")
+    ap.add_argument("--skip-sensitivity", action="store_true", help="versions: skip the noise-threshold table")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
     _setup_logging(args.verbose)
@@ -92,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "fetch":
             print(pipeline.fetch(docs, client, workers=args.workers))
         elif args.command == "versions":
-            vdf, xdf, sdf = pipeline.versions(docs, client)
+            vdf, xdf, sdf = pipeline.versions(docs, client, sensitivity=not args.skip_sensitivity)
             print(vdf.groupby("doc_id").size().rename("n_versions").to_string())
             print(f"excluded snapshots: {len(xdf)}")
     finally:

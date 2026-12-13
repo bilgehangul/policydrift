@@ -218,7 +218,7 @@ def extract_doc(doc: Doc, client: WaybackClient) -> list[SnapText]:
 
 
 # ---------------- versions ----------------
-def versions(docs: list[Doc], client: WaybackClient) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def versions(docs: list[Doc], client: WaybackClient, sensitivity: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     v_rows, x_rows, sens_rows = [], [], []
     for doc in tqdm([d for d in docs if not d.same_as], desc="extract+version", unit="doc"):
         snaps = extract_doc(doc, client)
@@ -231,10 +231,11 @@ def versions(docs: list[Doc], client: WaybackClient) -> tuple[pd.DataFrame, pd.D
             (vdir / f"v{v.version_idx:03d}_{v.first_seen}.txt").write_text(v.text, encoding="utf-8")
             v_rows.append(v.row())
         x_rows += [asdict(x) for x in xs]
-        for thr, n in threshold_sensitivity(snaps).items():
+        for thr, n in (threshold_sensitivity(snaps).items() if sensitivity else ()):
             sens_rows.append({"doc_id": doc.doc_id, "noise_threshold": thr, "n_versions": n})
     vdf, xdf, sdf = pd.DataFrame(v_rows), pd.DataFrame(x_rows, columns=["doc_id", "timestamp", "url", "reason", "n_words"]), pd.DataFrame(sens_rows)
     vdf.to_csv(settings.results_dir / "versions_basic.csv", index=False)
     xdf.to_csv(settings.results_dir / "excluded_snapshots.csv", index=False)
-    sdf.to_csv(settings.results_dir / "noise_sensitivity.csv", index=False)
+    if sensitivity:  # keep the previous table when skipped
+        sdf.to_csv(settings.results_dir / "noise_sensitivity.csv", index=False)
     return vdf, xdf, sdf

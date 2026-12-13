@@ -19,14 +19,32 @@ export async function homeView(root: HTMLElement) {
   root.innerHTML = `
   <section class="hero"><div class="wrap">
     <p class="kicker">Policy Drift · ${s.scope === "pilot" ? "Pilot study" : "Investigation"}</p>
-    <h1>The fine print keeps moving. We tracked where it went.</h1>
-    <p class="dek">Every “We’ve updated our Privacy Policy” email hides a question nobody has time to answer: what actually changed?
-      We rebuilt ${s.totals.documents} privacy policies and terms of service from the Internet Archive, ${s.study_window.from.slice(0, 4)}–${s.study_window.to.slice(0, 4)}, and read every change.</p>
+    <h1>Your privacy isn’t taken all at once. <span class="h1-accent">It’s taken one update at a time.</span></h1>
+    <p class="dek">“We’ve updated our Privacy Policy.” You’ve seen that email a hundred times and clicked past it every time.
+      We went back and read them all: ${s.totals.documents} privacy policies and terms of service from ${s.totals.companies} companies,
+      rebuilt year by year from the Internet Archive, ${s.study_window.from.slice(0, 4)}–${s.study_window.to.slice(0, 4)}.</p>
     <div class="stats">
       <div class="stat"><div class="stat-label">Policy versions found</div><div class="stat-value">${fmtInt(s.totals.versions)}</div><div class="stat-note">across ${s.totals.companies} companies</div></div>
       <div class="stat"><div class="stat-label">Substantive changes rated</div><div class="stat-value">${fmtInt(s.totals.substantive_changes)}</div><div class="stat-note">formatting & typo edits excluded</div></div>
       <div class="stat"><div class="stat-label">Rated worse for users</div><div class="stat-value">${worsePct}%</div><div class="stat-note">vs ${betterPct}% better</div></div>
       <div class="stat"><div class="stat-label">Time to read them all today</div><div class="stat-value">${rt ? fmtMinutes(rt.minutes_now) : "—"}</div><div class="stat-note">${rt ? `${fmtMinutes(rt.minutes_start)} in ${rt.start_year}` : ""}</div></div>
+    </div>
+  </div></section>
+
+  <section class="section why"><div class="wrap">
+    <div class="why-grid">
+      <div class="why-item"><span class="why-n">01</span><h3>No one reads them</h3>
+        <p>Reading every policy you agree to in a year would take weeks. Companies know it, and the changes pile up unread.</p></div>
+      <div class="why-item"><span class="why-n">02</span><h3>Each change looks small</h3>
+        <p>A softened word, a new “partner”, a line about training AI. None makes headlines. Together they rewrite the deal.</p></div>
+      <div class="why-item"><span class="why-n">03</span><h3>So we kept the receipts</h3>
+        <p>Every change, in the company’s own words, old next to new, with a verdict you can check and argue with.</p></div>
+    </div>
+    <div class="cta-row">
+      <a class="btn primary" href="#/services">Look up a service</a>
+      <button class="btn" type="button" id="to-game">Play: spot the catch</button>
+      <a class="btn" href="#/community">Request a company</a>
+      <a class="small" href="#/about">Why we built this →</a>
     </div>
   </div></section>
 
@@ -58,7 +76,7 @@ export async function homeView(root: HTMLElement) {
 
   <section class="section"><div class="wrap">
     <div class="section-head"><h2>Notable changes</h2></div>
-    <p class="section-sub">A few of the clearest examples. Do you agree with the AI’s verdict?</p>
+    <p class="section-sub">A few of the clearest examples. Do you agree with the AI’s verdict? <b>Vote on any card.</b> Where readers and the model disagree, we re-check first.</p>
     <div class="feed" id="featured"></div>
   </div></section>
 
@@ -69,6 +87,7 @@ export async function homeView(root: HTMLElement) {
   </div></section>`;
 
   spotTheCatch(root.querySelector("#game")!, hl);
+  root.querySelector("#to-game")?.addEventListener("click", () => root.querySelector("#game")!.scrollIntoView({ behavior: "smooth", block: "start" }));
   const ai = s.ai_by_quarter;
   const aiChart = columnChart(root.querySelector("#ai-chart")!, ai.map((q) => ({
     label: q.quarter.endsWith("Q1") ? q.quarter.slice(0, 4) : "", value: q.n, highlight: true, tipLabel: q.quarter.replace("Q", " Q"),
