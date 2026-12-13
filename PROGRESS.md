@@ -71,3 +71,11 @@
 - 2026-12-12: UI is a priority: editorial tone, tabbed service page, real site. Then: less "AI-generated" look → newspaper fonts, interactive; then: no NYT-like font, red highlight not strike-through, no sliding banner, add logos.
 - 2026-12-12: Use only the latest snapshot of each year (monthly was too much).
 - 2026-12-12: Checkpoint 2 approved (go): full yearly fetch + pilot LLM run.
+
+## 2026-12-13 · Full LLM run (Stage E, Phase 4) done
+- Checkpoint 3 approved (prompts v1 unchanged). Ran all docs except airbnb__terms (archive captures look like mixed pages; to be fixed and added).
+- 646 pairs, 8,482 hunks, 4,162 substantive: worse 53%, neutral 28%, better 19%. Pair verdicts: worse 296, mixed 186, neutral 113, better 51.
+- Grounding failures 0.1%. No failed pairs. ~5.2M tokens this session (+ cached pilot/earlier partial run).
+- 14 docs have <2 usable versions (Duolingo, Character.ai, Spectrum, Starlink, several terms pages): shown as "no reliable archive history".
+- Client: 5xx now benches only the failing key; run survived memory-guard kill via cache resume.
+- Next: fix airbnb__terms, Phase 3 metrics, Phase 5 validation sample, export real data to site.
