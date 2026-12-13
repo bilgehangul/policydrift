@@ -7,5 +7,4 @@ data/
 site/node_modules/
 site/dist/
 .vercel/
-site/public/data/
-site/api/_change_ids.json
+!site/public/data/
