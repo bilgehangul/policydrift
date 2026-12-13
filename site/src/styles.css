@@ -324,6 +324,22 @@ table.data th, table.data td { padding: 4px 14px 4px 0; text-align: left; border
 .vote-btn:disabled:not([aria-pressed="true"]) { opacity: .35; cursor: default; }
 .vote-result { margin-top: 14px; font: 500 15px/1.4 var(--label); color: var(--ink-2); }
 .vote-result .segbar { margin: 8px 0; max-width: 440px; }
+.vt-head { display: flex; justify-content: space-between; align-items: baseline; max-width: 480px; margin-bottom: 6px; }
+.vt-title { font: 700 12px var(--label); text-transform: uppercase; letter-spacing: .12em; color: var(--ink); }
+.vt-bar { display: flex; gap: 2px; height: 22px; max-width: 480px; }
+.vt-bar > div { min-width: 3px; display: flex; align-items: center; justify-content: center; color: #fff; font: 700 12px/1 var(--label); letter-spacing: .04em; }
+.vt-bar > div:first-child { border-radius: 4px 0 0 4px; } .vt-bar > div:last-child { border-radius: 0 4px 4px 0; }
+.vt-bar > div:only-child { border-radius: 4px; }
+.vt-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font: 500 14px var(--label); color: var(--ink-2); }
+.vt-key { display: inline-flex; align-items: center; gap: 6px; }
+.vt-key.lead { color: var(--ink); font-weight: 700; }
+.vt-key i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sw-worse { background: var(--worse); } .sw-neutral { background: var(--neutral); } .sw-better { background: var(--better); }
+.vt-tag { font: 700 10px var(--label); font-style: normal; text-transform: uppercase; letter-spacing: .1em; padding: 2px 5px; border: 1px solid currentColor; border-radius: 3px; }
+.vt-tag.ai { color: var(--ink-2); }
+.vt-verdict { margin: 10px 0 0; font: 500 15px/1.45 var(--label); color: var(--ink-2); max-width: 560px; }
+.t-worse { color: var(--worse-ink); } .t-better { color: var(--better-ink); } .t-neutral { color: var(--ink); }
+.vt-early { display: block; font-size: 13px; color: var(--ink-3, var(--ink-2)); margin-top: 4px; }
 .card-foot { display: flex; gap: 18px; margin-top: 16px; font: 700 12px var(--label); text-transform: uppercase; letter-spacing: .1em; flex-wrap: wrap; }
 .card-foot a { color: var(--ink-3); }
 .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 22px; }

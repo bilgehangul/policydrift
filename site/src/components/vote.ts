@@ -1,6 +1,5 @@
 import type { Impact, VoteCounts } from "../types";
 import { IMPACT_LABEL, esc } from "../util";
-import { segmentedBar } from "./charts";
 
 const KEY = "pd-votes-v1";
 const stored = (): Record<string, Impact> => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
@@ -27,16 +26,33 @@ async function postVote(id: string, label: Impact): Promise<VoteCounts | null> {
   } catch { return null; }
 }
 
+const SHORT: Record<Impact, string> = { worse: "Worse", neutral: "Neutral", better: "Better" };
+const WORD: Record<Impact, string> = { worse: "worse for users", neutral: "neutral", better: "better for users" };
+const ORDER = ["worse", "neutral", "better"] as const;
+
 function resultHTML(c: VoteCounts | null, mine: Impact, llm: Impact): string {
   const match = mine === llm ? "You and the AI agree." : "You and the AI disagree.";
-  if (!c) return `<div class="vote-result"><b>${match}</b> Your vote (${esc(IMPACT_LABEL[mine].toLowerCase())}) is saved in this browser; live reader tallies appear on the published site.</div>`;
-  const total = c.worse + c.neutral + c.better;
-  const agree = total ? Math.round((c[llm] / total) * 100) : 0;
+  if (!c) return `<div class="vote-result"><b>${match}</b> Your vote (${esc(WORD[mine])}) is saved in this browser; reader tallies appear on the published site.</div>`;
+  const total = c.worse + c.neutral + c.better || 1;
+  const pct = (k: Impact) => Math.round((c[k] / total) * 100);
+  const top = Math.max(c.worse, c.neutral, c.better);
+  const leaders = ORDER.filter((k) => c[k] === top);
+  const verdict = leaders.length > 1
+    ? `Readers are split between ${leaders.map((k) => WORD[k]).join(" and ")}.`
+    : `Most readers say <b class="t-${leaders[0]}">${WORD[leaders[0]]}</b>.`;
+  const aria = ORDER.map((k) => `${SHORT[k]} ${pct(k)}%`).join(", ");
+  const bar = ORDER.filter((k) => c[k] > 0)
+    .map((k) => `<div class="seg-${k}" style="flex:${c[k]} 1 0" title="${SHORT[k]}: ${c[k]} vote${c[k] === 1 ? "" : "s"}">${pct(k) >= 12 ? `${pct(k)}%` : ""}</div>`)
+    .join("");
+  const legend = ORDER.map((k) =>
+    `<span class="vt-key${leaders.includes(k) && leaders.length === 1 ? " lead" : ""}"><i class="sw-${k}"></i>${SHORT[k]} <span class="tnum">${pct(k)}%</span>${k === mine ? ' <em class="vt-tag">you</em>' : ""}${k === llm ? ' <em class="vt-tag ai">AI</em>' : ""}</span>`).join("");
+  const n = c.worse + c.neutral + c.better;
   return `<div class="vote-result">
-    ${segmentedBar(c, { tall: false, label: "Reader votes" })}
-    <span class="tnum">${total.toLocaleString()} reader vote${total === 1 ? "" : "s"}</span> ·
-    ${c.worse} worse · ${c.neutral} neutral · ${c.better} better ·
-    <b>${agree}%</b> of readers agree with the AI. <b>${match}</b></div>`;
+    <div class="vt-head"><span class="vt-title">What readers think</span><span class="tnum">${n.toLocaleString()} vote${n === 1 ? "" : "s"}</span></div>
+    <div class="vt-bar" role="img" aria-label="Reader votes: ${aria}">${bar}</div>
+    <div class="vt-legend">${legend}</div>
+    <p class="vt-verdict">${verdict} The AI rated it <b class="t-${llm}">${WORD[llm]}</b>. <b>${match}</b>${n < 5 ? ' <span class="vt-early">Early tally: only a few votes so far.</span>' : ""}</p>
+  </div>`;
 }
 
 export function voteControl(changeId: string, llm: Impact, onVoted?: (v: Impact) => void): HTMLElement {

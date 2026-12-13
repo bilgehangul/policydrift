@@ -3,7 +3,7 @@
  * - Holds no LLM/APIM credentials; reads only the Upstash Redis REST credentials from env.
  * - GET  /api/vote?id=<change_id>            -> { counts }
  * - POST /api/vote { id, label }             -> { counts }   label in worse|neutral|better
- * Abuse limits: known change ids only, per-IP rate limit (IP stored only as a salted hash, never raw).
+ * Abuse limits: known change ids only, one vote per person per change, per-IP rate limit (IP stored only as a salted hash, never raw).
  */
 import KNOWN_IDS from "./_change_ids.json";
 
@@ -58,11 +58,18 @@ export async function POST(req: Request) {
   if (!known.has(id)) return json({ error: "unknown change" }, 404);
   if (!(LABELS as readonly string[]).includes(label)) return json({ error: "bad label" }, 400);
 
+  const who = await ipHash(req);
   const hour = Math.floor(Date.now() / 3.6e6);
-  const rl = `rl:${await ipHash(req)}:${hour}`;
+  const rl = `rl:${who}:${hour}`;
   const [count] = await redis([["INCR", rl], ["EXPIRE", rl, 3600]]);
   if (Number(count.result) > MAX_PER_HOUR) return json({ error: "rate limited" }, 429);
 
+  // One vote per person per change: a repeat vote just returns the current tally.
+  const [first] = await redis([["SADD", `voters:${id}`, who]]);
+  if (Number(first.result) === 0) {
+    const [cur] = await redis([["HGETALL", `votes:${id}`]]);
+    return json({ counts: toCounts(cur.result), repeat: true });
+  }
   const res = await redis([["HINCRBY", `votes:${id}`, label, 1], ["SADD", "voted_ids", id], ["HGETALL", `votes:${id}`]]);
   return json({ counts: toCounts(res[2].result) });
 }
