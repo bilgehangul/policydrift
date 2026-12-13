@@ -28,7 +28,7 @@ export async function aboutView(root: HTMLElement) {
         <p class="byline-why">I started this because “notice and consent”, the idea that reading a policy and clicking
           <i>agree</i> makes a fair contract, only works if someone is actually reading. I wanted a record that a regular person,
           a journalist or a researcher could check, instead of taking any company’s word, or mine, for it.</p>
-        <p class="small"><a href="${AUTHOR.github}" target="_blank" rel="noopener">GitHub profile</a></p>
+        <p class="small"><a href="${AUTHOR.linkedin}" target="_blank" rel="noopener">LinkedIn</a> · <a href="${AUTHOR.github}" target="_blank" rel="noopener">GitHub</a></p>
       </div>
       <div class="pull-quote">Every change is shown in the company’s own words, old next to new. The verdict is a judgment you are invited to disagree with.</div>
     </div>

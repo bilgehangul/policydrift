@@ -5,6 +5,7 @@ export const AUTHOR = {
   name: "Bilgehan Gul",
   line: "Student at George Mason University, building tools that make the fine print readable.",
   github: "https://github.com/bilgehangul",
+  linkedin: "https://www.linkedin.com/in/bilgehangul/",
 };
 
 export const REPO_URL = "https://github.com/bilgehangul/policydrift";
@@ -19,5 +20,5 @@ export const GISCUS = {
   repo: "bilgehangul/policydrift",
   repoId: "R_kgDOWREfQQ",
   category: "General",
-  categoryId: "",
+  categoryId: "DIC_kwDOWREfQc4DNXIB",
 };
