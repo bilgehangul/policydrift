@@ -1,119 +1,119 @@
 doc_id,company,doc_type,pilot,n_snapshots,first,last,n_urls_configured,n_urls_contributing,current_url_status,contributing_urls,coverage_flag
-google__privacy,Google,privacy,True,11,20161230,20261212,3,2,verified,https://policies.google.com/privacy | https://www.google.com/policies/privacy/,ok
+youtube__terms,YouTube,terms,False,11,20161231.0,20261212.0,2,1,verified,https://www.youtube.com/t/terms,ok
+instagram__privacy,Instagram,privacy,False,11,20161231.0,20261211.0,4,3,verified,https://privacycenter.instagram.com/policy | https://help.instagram.com/519522125107875 | https://help.instagram.com/155833707900388,ok
+instagram__terms,Instagram,terms,False,10,20160711.0,20261212.0,2,2,verified,https://help.instagram.com/581066165581870 | https://www.instagram.com/about/legal/terms/,ok
+whatsapp__privacy,WhatsApp,privacy,False,7,20201220.0,20261209.0,2,1,verified,https://www.whatsapp.com/legal/privacy-policy,starts_2020
+whatsapp__terms,WhatsApp,terms,False,7,20201221.0,20261209.0,2,1,verified,https://www.whatsapp.com/legal/terms-of-service,starts_2020
+apple__privacy,Apple,privacy,False,11,20161222.0,20261211.0,2,1,verified,https://www.apple.com/legal/privacy/en-ww/,ok
+apple__terms,Apple,terms,False,11,20161224.0,20261212.0,1,1,verified,https://www.apple.com/legal/internet-services/itunes/us/terms.html,ok
+microsoft__privacy,Microsoft,privacy,False,9,20161225.0,20241014.0,1,1,historical,https://privacy.microsoft.com/en-us/privacystatement,ends_2024-10
+microsoft__terms,Microsoft,terms,False,11,20161231.0,20261211.0,3,1,verified,https://www.microsoft.com/en-us/servicesagreement,ok
+amazon__privacy,Amazon,privacy,False,11,20161229.0,20261212.0,2,2,verified,https://www.amazon.com/gp/help/customer/display.html?nodeId=GX7NJQ4ZB8MHFRNJ | https://www.amazon.com/gp/help/customer/display.html?nodeId=468496,ok
+amazon__terms,Amazon,terms,False,11,20161224.0,20261207.0,2,2,verified,https://www.amazon.com/gp/help/customer/display.html?nodeId=GLSBYFE9MGKKQXXM | https://www.amazon.com/gp/help/customer/display.html?nodeId=508088,ok
+linkedin__privacy,LinkedIn,privacy,False,11,20161203.0,20261212.0,1,1,verified,https://www.linkedin.com/legal/privacy-policy,ok
+linkedin__terms,LinkedIn,terms,False,11,20161115.0,20261212.0,1,1,verified,https://www.linkedin.com/legal/user-agreement,ok
+x__privacy,X (Twitter),privacy,False,11,20161230.0,20261211.0,3,3,verified,https://x.com/en/privacy | https://twitter.com/en/privacy | https://twitter.com/privacy,ok
+x__terms,X (Twitter),terms,False,11,20161231.0,20261211.0,3,3,verified,https://x.com/en/tos | https://twitter.com/en/tos | https://twitter.com/tos,ok
+tiktok__privacy,TikTok,privacy,False,8,20191231.0,20261212.0,3,3,verified,https://www.tiktok.com/legal/page/us/privacy-policy/en | https://www.tiktok.com/legal/privacy-policy-us | https://www.tiktok.com/legal/privacy-policy?lang=en,starts_2019
+tiktok__terms,TikTok,terms,False,8,20191214.0,20261212.0,4,3,verified,https://www.tiktok.com/legal/page/us/terms-of-service/en | https://www.tiktok.com/legal/terms-of-service?lang=en | https://www.tiktok.com/legal/terms-of-use,starts_2019
+snapchat__privacy,Snapchat,privacy,False,8,20171221.0,20250729.0,4,3,historical+redirected,https://www.snap.com/privacy/privacy-policy?lang=en-US | https://www.snap.com/privacy/privacy-policy | https://snap.com/en-US/privacy/privacy-policy,ends_2025-07
+snapchat__terms,Snapchat,terms,False,10,20171202.0,20261211.0,4,2,verified,https://www.snap.com/terms?lang=en-US | https://snap.com/en-US/terms,ok
+reddit__privacy,Reddit,privacy,False,11,20161231.0,20261212.0,3,3,verified,https://www.reddit.com/policies/privacy-policy | https://www.redditinc.com/policies/privacy-policy | https://www.reddit.com/help/privacypolicy,ok
+reddit__terms,Reddit,terms,False,11,20161231.0,20261212.0,2,2,verified,https://www.redditinc.com/policies/user-agreement | https://www.reddit.com/help/useragreement,ok
+pinterest__privacy,Pinterest,privacy,False,11,20161231.0,20261211.0,3,2,verified,https://policy.pinterest.com/en/privacy-policy | https://about.pinterest.com/en/privacy-policy,ok
+pinterest__terms,Pinterest,terms,False,11,20161231.0,20261121.0,3,2,verified,https://policy.pinterest.com/en/terms-of-service | https://about.pinterest.com/en/terms-service,ok
+discord__privacy,Discord,privacy,False,11,20160704.0,20261212.0,2,2,verified,https://discord.com/privacy | https://discordapp.com/privacy,ok
+discord__terms,Discord,terms,False,10,20171205.0,20261212.0,2,2,verified,https://discord.com/terms | https://discordapp.com/terms,ok
+telegram__privacy,Telegram,privacy,False,11,20161023.0,20261212.0,1,1,verified,https://telegram.org/privacy,ok
+telegram__terms,Telegram,terms,False,9,20181129.0,20261211.0,1,1,verified,https://telegram.org/tos,starts_2018
+openai__privacy,OpenAI (ChatGPT),privacy,False,6,20211223.0,20261212.0,3,2,verified,https://openai.com/policies/privacy-policy | https://openai.com/privacy/,starts_2021
+openai__terms,OpenAI (ChatGPT),terms,False,6,20211223.0,20261211.0,3,2,verified,https://openai.com/policies/terms-of-use | https://openai.com/terms/,starts_2021
+xai__privacy,xAI (Grok),privacy,False,10,20161223.0,20261130.0,2,2,verified,https://x.ai/legal/privacy-policy | https://x.ai/privacy-policy,ok
+xai__terms,xAI (Grok),terms,False,9,20170523.0,20261130.0,2,2,verified,https://x.ai/legal/terms-of-service | https://x.ai/terms-of-service,ok
+perplexity__privacy,Perplexity,privacy,False,4,20231219.0,20260706.0,3,2,verified,https://www.perplexity.ai/hub/legal/privacy-policy | https://blog.perplexity.ai/legal/privacy-policy,"starts_2023,thin"
+perplexity__terms,Perplexity,terms,False,4,20231219.0,20261205.0,3,2,verified,https://www.perplexity.ai/hub/legal/terms-of-service | https://blog.perplexity.ai/legal/terms-of-service,"starts_2023,thin"
+characterai__privacy,Character.AI,privacy,False,5,20221221.0,20261209.0,3,2,verified,https://character.ai/privacy | https://beta.character.ai/privacy,"starts_2022,thin"
+characterai__terms,Character.AI,terms,False,5,20221219.0,20261205.0,3,2,verified,https://character.ai/tos | https://beta.character.ai/tos,"starts_2022,thin"
+midjourney__privacy,Midjourney,privacy,False,4,20231212.0,20261212.0,2,2,verified,https://docs.midjourney.com/hc/en-us/articles/32083472637453-Privacy-Policy | https://docs.midjourney.com/docs/privacy-policy,"starts_2023,thin"
+midjourney__terms,Midjourney,terms,False,4,20231227.0,20261212.0,2,2,verified,https://docs.midjourney.com/hc/en-us/articles/32083055291277-Terms-of-Service | https://docs.midjourney.com/docs/terms-of-service,"starts_2023,thin"
+verizon__privacy,Verizon,privacy,False,11,20161115.0,20261210.0,1,1,verified,https://www.verizon.com/about/privacy/full-privacy-policy,ok
+verizon__terms,Verizon,terms,False,11,20161229.0,20261210.0,2,2,verified,https://www.verizon.com/support/customer-agreement/ | https://www.verizon.com/about/terms-conditions/overview,ok
+att__privacy,AT&T,privacy,False,3,20211205.0,20231127.0,2,1,problem,https://about.att.com/privacy/full_privacy_policy.html,"ends_2023-11,starts_2021,thin"
+att__terms,AT&T,terms,False,6,20211230.0,20261205.0,1,1,verified,https://www.att.com/legal/terms.consumerServiceAgreement.html,starts_2021
+tmobile__privacy,T-Mobile,privacy,False,5,20181230.0,20220928.0,2,2,historical,https://www.t-mobile.com/privacy-center/our-practices/privacy-policy | https://www.t-mobile.com/responsibility/privacy/privacy-policy,"ends_2022-09,starts_2018,thin"
+tmobile__terms,T-Mobile,terms,False,0,,,1,0,problem,,no_archive_data
+spectrum__privacy,Charter / Spectrum,privacy,False,9,20181219.0,20261206.0,1,1,verified,https://www.spectrum.com/policies/privacy-policy,starts_2018
+spectrum__terms,Charter / Spectrum,terms,False,3,20190821.0,20210202.0,1,1,historical,https://www.spectrum.com/policies/residential-terms,"ends_2021-02,starts_2019,thin"
+starlink__privacy,SpaceX / Starlink,privacy,False,0,,,1,0,problem,,no_archive_data
+starlink__terms,SpaceX / Starlink,terms,False,6,20211112.0,20261124.0,2,2,verified,https://www.starlink.com/legal/documents/DOC-1400-28829-70 | https://www.starlink.com/legal,starts_2021
+tesla__privacy,Tesla,privacy,False,5,20211229.0,20250611.0,1,1,historical,https://www.tesla.com/legal/privacy,"ends_2025-06,starts_2021,thin"
+tesla__terms,Tesla,terms,False,5,20211025.0,20250622.0,1,1,historical,https://www.tesla.com/legal/terms,"ends_2025-06,starts_2021,thin"
+netflix__privacy,Netflix,privacy,False,11,20160207.0,20261212.0,1,1,verified,https://help.netflix.com/legal/privacy,ok
+netflix__terms,Netflix,terms,False,11,20160207.0,20261211.0,1,1,verified,https://help.netflix.com/legal/termsofuse,ok
+spotify__privacy,Spotify,privacy,False,11,20161109.0,20261212.0,1,1,verified,https://www.spotify.com/us/legal/privacy-policy/,ok
+spotify__terms,Spotify,terms,False,11,20161110.0,20261212.0,1,1,verified,https://www.spotify.com/us/legal/end-user-agreement/,ok
+disneyplus__privacy,Disney+,privacy,False,10,20171117.0,20261209.0,1,1,verified,https://privacy.thewaltdisneycompany.com/en/,ok
+disneyplus__terms,Disney+,terms,False,8,20191230.0,20261211.0,1,1,verified,https://www.disneyplus.com/legal/subscriber-agreement,starts_2019
+primevideo__terms,Amazon Prime Video,terms,False,10,20161231.0,20261124.0,2,1,verified,https://www.primevideo.com/help?nodeId=202095490,ok
+roblox__privacy,Roblox,privacy,False,10,20171228.0,20261210.0,2,1,verified,https://en.help.roblox.com/hc/en-us/articles/115004630823-Roblox-Privacy-and-Cookie-Policy,ok
+roblox__terms,Roblox,terms,False,10,20171228.0,20261209.0,2,1,verified,https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use,ok
+epic__privacy,Epic Games / Fortnite,privacy,False,10,20161112.0,20250813.0,4,2,problem,https://www.epicgames.com/site/en-US/privacypolicy | https://www.epicgames.com/privacypolicy,ends_2025-08
+epic__terms,Epic Games / Fortnite,terms,False,11,20161110.0,20260321.0,3,3,verified,https://legal.epicgames.com/en-US/epicgames/tos | https://www.epicgames.com/site/en-US/tos | https://www.epicgames.com/tos,ends_2026-03
+steam__privacy,Valve / Steam,privacy,False,11,20161231.0,20261209.0,1,1,verified,https://store.steampowered.com/privacy_agreement/,ok
+steam__terms,Valve / Steam,terms,False,11,20161231.0,20261211.0,1,1,verified,https://store.steampowered.com/subscriber_agreement/,ok
+uber__privacy,Uber,privacy,False,9,20161229.0,20261212.0,4,3,verified,https://www.uber.com/global/en/privacy-notice-riders-order-recipients/ | https://www.uber.com/legal/en/document/?name=privacy-notice&country=united-states&lang=en | https://www.uber.com/legal/privacy/users/en/,ok
+uber__terms,Uber,terms,False,11,20161230.0,20261208.0,4,3,verified,https://www.uber.com/us/en/legal/general-terms-of-use/ | https://www.uber.com/legal/en/document/?name=general-terms-of-use&country=united-states&lang=en | https://www.uber.com/legal/terms/us/,ok
+lyft__privacy,Lyft,privacy,False,11,20161013.0,20261209.0,1,1,verified,https://www.lyft.com/privacy,ok
+lyft__terms,Lyft,terms,False,11,20161013.0,20261211.0,1,1,verified,https://www.lyft.com/terms,ok
+doordash__privacy,DoorDash,privacy,False,8,20160629.0,20260510.0,2,2,verified,https://help.doordash.com/legal/document?type=cx-privacy-policy&region=US&locale=en-US | https://www.doordash.com/privacy/,ends_2026-05
+doordash__terms,DoorDash,terms,False,8,20170713.0,20260506.0,3,2,verified,https://help.doordash.com/legal/document?type=cx-terms-and-conditions&region=US&locale=en-US | https://www.doordash.com/terms,ends_2026-05
+airbnb__privacy,Airbnb,privacy,False,11,20161217.0,20261211.0,2,2,verified,https://www.airbnb.com/help/article/2855 | https://www.airbnb.com/terms/privacy_policy,ok
+airbnb__terms,Airbnb,terms,False,11,20161101.0,20261211.0,2,2,verified,https://www.airbnb.com/help/article/2908 | https://www.airbnb.com/terms,ok
+paypal__privacy,PayPal,privacy,False,11,20161231.0,20261208.0,2,2,verified,https://www.paypal.com/us/legalhub/privacy-full | https://www.paypal.com/us/webapps/mpp/ua/privacy-full,ok
+paypal__terms,PayPal,terms,False,11,20161231.0,20261128.0,2,2,verified,https://www.paypal.com/us/legalhub/useragreement-full | https://www.paypal.com/us/webapps/mpp/ua/useragreement-full,ok
+venmo__privacy,Venmo,privacy,False,11,20161108.0,20261209.0,1,1,verified,https://venmo.com/legal/us-privacy-policy/,ok
+venmo__terms,Venmo,terms,False,11,20161108.0,20261209.0,1,1,verified,https://venmo.com/legal/us-user-agreement/,ok
+cashapp__privacy,Cash App (Block),privacy,False,8,20190723.0,20260607.0,1,1,verified,https://cash.app/legal/us/en-us/privacy,starts_2019
+cashapp__terms,Cash App (Block),terms,False,8,20191231.0,20260611.0,1,1,verified,https://cash.app/legal/us/en-us/tos,starts_2019
+robinhood__privacy,Robinhood,privacy,False,6,20211203.0,20261207.0,1,1,verified,https://robinhood.com/us/en/support/articles/privacy-policy/,starts_2021
+robinhood__terms,Robinhood,terms,False,0,,,1,0,problem,,no_archive_data
+coinbase__privacy,Coinbase,privacy,False,11,20161231.0,20261112.0,1,1,verified,https://www.coinbase.com/legal/privacy,ok
+coinbase__terms,Coinbase,terms,False,11,20161020.0,20261209.0,2,2,verified,https://www.coinbase.com/legal/user_agreement/united_states | https://www.coinbase.com/legal/user_agreement,ok
+ebay__privacy,eBay,privacy,False,9,20181227.0,20261211.0,1,1,verified,https://www.ebay.com/help/policies/member-behaviour-policies/user-privacy-notice-privacy-policy?id=4260,starts_2018
+ebay__terms,eBay,terms,False,9,20181226.0,20261212.0,1,1,verified,https://www.ebay.com/help/policies/member-behaviour-policies/user-agreement?id=4259,starts_2018
+walmart__privacy,Walmart,privacy,False,11,20161231.0,20261209.0,3,2,verified,https://corporate.walmart.com/privacy-security/walmart-privacy-notice | https://corporate.walmart.com/privacy-security/walmart-privacy-policy,ok
+walmart__terms,Walmart,terms,False,6,20211231.0,20261015.0,1,1,verified,https://www.walmart.com/help/article/walmart-com-terms-of-use/3b75080af40340d6bbd596f116fae5a0,starts_2021
+temu__privacy,Temu,privacy,False,5,20221216.0,20261211.0,1,1,verified,https://www.temu.com/privacy-and-cookie-policy.html,"starts_2022,thin"
+temu__terms,Temu,terms,False,5,20221201.0,20261211.0,1,1,verified,https://www.temu.com/terms-of-use.html,"starts_2022,thin"
+shein__privacy,Shein,privacy,False,11,20161218.0,20260304.0,1,1,verified,https://us.shein.com/Privacy-Security-Policy-a-282.html,ends_2026-03
+shein__terms,Shein,terms,False,11,20161222.0,20261209.0,1,1,verified,https://us.shein.com/Terms-and-Conditions-a-399.html,ok
+adobe__privacy,Adobe,privacy,False,11,20161229.0,20261212.0,1,1,verified,https://www.adobe.com/privacy/policy.html,ok
+adobe__terms,Adobe,terms,False,11,20161230.0,20261211.0,1,1,verified,https://www.adobe.com/legal/terms.html,ok
+slack__privacy,Slack,privacy,False,11,20161107.0,20261211.0,2,2,verified,https://slack.com/trust/privacy/privacy-policy | https://slack.com/privacy-policy,ok
+slack__terms,Slack,terms,False,11,20161107.0,20261208.0,2,2,verified,https://slack.com/main-services-agreement | https://slack.com/terms-of-service,ok
+dropbox__privacy,Dropbox,privacy,False,11,20161231.0,20261211.0,1,1,verified,https://www.dropbox.com/privacy,ok
+dropbox__terms,Dropbox,terms,False,11,20161231.0,20261212.0,1,1,verified,https://www.dropbox.com/terms,ok
+grammarly__privacy,Grammarly,privacy,False,11,20161229.0,20260706.0,1,1,verified,https://www.grammarly.com/privacy-policy,ok
+grammarly__terms,Grammarly,terms,False,11,20161229.0,20261211.0,1,1,verified,https://www.grammarly.com/terms,ok
+ring__privacy,Ring (Amazon),privacy,False,8,20191214.0,20261129.0,2,2,verified,https://ring.com/privacy-notice | https://shop.ring.com/pages/privacy-notice,starts_2019
+ring__terms,Ring (Amazon),terms,False,11,20161206.0,20261201.0,2,2,verified,https://ring.com/terms | https://shop.ring.com/pages/terms,ok
+23andme__privacy,23andMe,privacy,False,6,20161126.0,20260706.0,1,1,verified,https://www.23andme.com/legal/privacy/,ok
+23andme__terms,23andMe,terms,False,5,20221231.0,20260706.0,1,1,verified,https://www.23andme.com/legal/terms-of-service/,"starts_2022,thin"
+strava__privacy,Strava,privacy,False,10,20171228.0,20261212.0,1,1,verified,https://www.strava.com/legal/privacy,ok
+strava__terms,Strava,terms,False,10,20171228.0,20261211.0,1,1,verified,https://www.strava.com/legal/terms,ok
+waze__privacy,Waze,privacy,False,11,20161225.0,20261209.0,3,2,verified,https://support.google.com/waze/answer/12075406 | https://www.waze.com/legal/privacy,ok
+waze__terms,Waze,terms,False,11,20161225.0,20261121.0,3,2,verified,https://support.google.com/waze/answer/12373727 | https://www.waze.com/legal/tos,ok
+tinder__privacy,Tinder (Match Group),privacy,False,11,20161203.0,20261212.0,3,2,redirected,https://policies.tinder.com/privacy/intl/en | https://www.gotinder.com/privacy,ok
+tinder__terms,Tinder (Match Group),terms,False,8,20161230.0,20231226.0,3,2,problem,https://policies.tinder.com/terms/us/en | https://www.gotinder.com/terms,ends_2023-12
+duolingo__privacy,Duolingo,privacy,False,11,20161220.0,20261208.0,1,1,verified,https://www.duolingo.com/privacy,ok
+duolingo__terms,Duolingo,terms,False,11,20161220.0,20261208.0,1,1,verified,https://www.duolingo.com/terms,ok
+google__privacy,Google,privacy,True,11,20161230,20261213,3,2,verified,https://policies.google.com/privacy | https://www.google.com/policies/privacy/,ok
 google__terms,Google,terms,True,11,20161230,20261212,3,2,verified,https://policies.google.com/terms | https://www.google.com/policies/terms/,ok
-youtube__terms,YouTube,terms,False,11,20161231,20261212,2,1,verified,https://www.youtube.com/t/terms,ok
 meta__privacy,Meta / Facebook,privacy,True,11,20161229,20260915,6,2,verified,https://m.facebook.com/privacy/policy/ | https://www.facebook.com/policy.php,ok
 meta__terms,Meta / Facebook,terms,True,11,20161230,20261212,3,1,verified,https://www.facebook.com/terms.php,ok
-instagram__privacy,Instagram,privacy,False,11,20161231,20261211,4,3,verified,https://privacycenter.instagram.com/policy | https://help.instagram.com/519522125107875 | https://help.instagram.com/155833707900388,ok
-instagram__terms,Instagram,terms,False,10,20160711,20261212,2,2,verified,https://help.instagram.com/581066165581870 | https://www.instagram.com/about/legal/terms/,ok
-whatsapp__privacy,WhatsApp,privacy,False,7,20201220,20261209,2,1,verified,https://www.whatsapp.com/legal/privacy-policy,starts_2020
-whatsapp__terms,WhatsApp,terms,False,7,20201221,20261209,2,1,verified,https://www.whatsapp.com/legal/terms-of-service,starts_2020
-apple__privacy,Apple,privacy,False,11,20161222,20261211,2,1,verified,https://www.apple.com/legal/privacy/en-ww/,ok
-apple__terms,Apple,terms,False,11,20161224,20261212,1,1,verified,https://www.apple.com/legal/internet-services/itunes/us/terms.html,ok
-microsoft__privacy,Microsoft,privacy,False,9,20161225,20241014,1,1,historical,https://privacy.microsoft.com/en-us/privacystatement,ends_2024-10
-microsoft__terms,Microsoft,terms,False,11,20161231,20261211,3,1,verified,https://www.microsoft.com/en-us/servicesagreement,ok
-amazon__privacy,Amazon,privacy,False,11,20161229,20261212,2,2,verified,https://www.amazon.com/gp/help/customer/display.html?nodeId=GX7NJQ4ZB8MHFRNJ | https://www.amazon.com/gp/help/customer/display.html?nodeId=468496,ok
-amazon__terms,Amazon,terms,False,11,20161224,20261207,2,2,verified,https://www.amazon.com/gp/help/customer/display.html?nodeId=GLSBYFE9MGKKQXXM | https://www.amazon.com/gp/help/customer/display.html?nodeId=508088,ok
-linkedin__privacy,LinkedIn,privacy,False,11,20161203,20261212,1,1,verified,https://www.linkedin.com/legal/privacy-policy,ok
-linkedin__terms,LinkedIn,terms,False,11,20161115,20261212,1,1,verified,https://www.linkedin.com/legal/user-agreement,ok
-x__privacy,X (Twitter),privacy,False,11,20161230,20261211,3,3,verified,https://x.com/en/privacy | https://twitter.com/en/privacy | https://twitter.com/privacy,ok
-x__terms,X (Twitter),terms,False,11,20161231,20261211,3,3,verified,https://x.com/en/tos | https://twitter.com/en/tos | https://twitter.com/tos,ok
-tiktok__privacy,TikTok,privacy,False,8,20191231,20261212,3,3,verified,https://www.tiktok.com/legal/page/us/privacy-policy/en | https://www.tiktok.com/legal/privacy-policy-us | https://www.tiktok.com/legal/privacy-policy?lang=en,starts_2019
-tiktok__terms,TikTok,terms,False,8,20191214,20261212,4,3,verified,https://www.tiktok.com/legal/page/us/terms-of-service/en | https://www.tiktok.com/legal/terms-of-service?lang=en | https://www.tiktok.com/legal/terms-of-use,starts_2019
-snapchat__privacy,Snapchat,privacy,False,8,20171221,20250729,4,3,historical+redirected,https://www.snap.com/privacy/privacy-policy?lang=en-US | https://www.snap.com/privacy/privacy-policy | https://snap.com/en-US/privacy/privacy-policy,ends_2025-07
-snapchat__terms,Snapchat,terms,False,10,20171202,20261211,4,2,verified,https://www.snap.com/terms?lang=en-US | https://snap.com/en-US/terms,ok
-reddit__privacy,Reddit,privacy,False,11,20161231,20261212,3,3,verified,https://www.reddit.com/policies/privacy-policy | https://www.redditinc.com/policies/privacy-policy | https://www.reddit.com/help/privacypolicy,ok
-reddit__terms,Reddit,terms,False,11,20161231,20261212,2,2,verified,https://www.redditinc.com/policies/user-agreement | https://www.reddit.com/help/useragreement,ok
-pinterest__privacy,Pinterest,privacy,False,11,20161231,20261211,3,2,verified,https://policy.pinterest.com/en/privacy-policy | https://about.pinterest.com/en/privacy-policy,ok
-pinterest__terms,Pinterest,terms,False,11,20161231,20261121,3,2,verified,https://policy.pinterest.com/en/terms-of-service | https://about.pinterest.com/en/terms-service,ok
-discord__privacy,Discord,privacy,False,11,20160704,20261212,2,2,verified,https://discord.com/privacy | https://discordapp.com/privacy,ok
-discord__terms,Discord,terms,False,10,20171205,20261212,2,2,verified,https://discord.com/terms | https://discordapp.com/terms,ok
-telegram__privacy,Telegram,privacy,False,11,20161023,20261212,1,1,verified,https://telegram.org/privacy,ok
-telegram__terms,Telegram,terms,False,9,20181129,20261211,1,1,verified,https://telegram.org/tos,starts_2018
-openai__privacy,OpenAI (ChatGPT),privacy,False,6,20211223,20261212,3,2,verified,https://openai.com/policies/privacy-policy | https://openai.com/privacy/,starts_2021
-openai__terms,OpenAI (ChatGPT),terms,False,6,20211223,20261211,3,2,verified,https://openai.com/policies/terms-of-use | https://openai.com/terms/,starts_2021
-anthropic__privacy,Anthropic (Claude),privacy,True,3,20241230,20261211,2,1,verified,https://www.anthropic.com/legal/privacy,"starts_2024,thin"
+anthropic__privacy,Anthropic (Claude),privacy,True,3,20241230,20261213,2,1,verified,https://www.anthropic.com/legal/privacy,"starts_2024,thin"
 anthropic__terms,Anthropic (Claude),terms,True,3,20241230,20261212,2,1,verified,https://www.anthropic.com/legal/consumer-terms,"starts_2024,thin"
-xai__privacy,xAI (Grok),privacy,False,10,20161223,20261130,2,2,verified,https://x.ai/legal/privacy-policy | https://x.ai/privacy-policy,ok
-xai__terms,xAI (Grok),terms,False,9,20170523,20261130,2,2,verified,https://x.ai/legal/terms-of-service | https://x.ai/terms-of-service,ok
-perplexity__privacy,Perplexity,privacy,False,4,20231219,20260706,3,2,verified,https://www.perplexity.ai/hub/legal/privacy-policy | https://blog.perplexity.ai/legal/privacy-policy,"starts_2023,thin"
-perplexity__terms,Perplexity,terms,False,4,20231219,20261205,3,2,verified,https://www.perplexity.ai/hub/legal/terms-of-service | https://blog.perplexity.ai/legal/terms-of-service,"starts_2023,thin"
-characterai__privacy,Character.AI,privacy,False,5,20221221,20261209,3,2,verified,https://character.ai/privacy | https://beta.character.ai/privacy,"starts_2022,thin"
-characterai__terms,Character.AI,terms,False,5,20221219,20261205,3,2,verified,https://character.ai/tos | https://beta.character.ai/tos,"starts_2022,thin"
-midjourney__privacy,Midjourney,privacy,False,4,20231212,20261212,2,2,verified,https://docs.midjourney.com/hc/en-us/articles/32083472637453-Privacy-Policy | https://docs.midjourney.com/docs/privacy-policy,"starts_2023,thin"
-midjourney__terms,Midjourney,terms,False,4,20231227,20261212,2,2,verified,https://docs.midjourney.com/hc/en-us/articles/32083055291277-Terms-of-Service | https://docs.midjourney.com/docs/terms-of-service,"starts_2023,thin"
 xfinity__privacy,Comcast / Xfinity,privacy,True,11,20161229,20261211,3,3,verified,https://www.xfinity.com/privacy/policy | https://www.xfinity.com/corporate/customers/policies/customerprivacy | https://www.xfinity.com/corporate/customers/policies/customerprivacy.html,ok
 xfinity__terms,Comcast / Xfinity,terms,True,11,20160109,20261207,2,1,verified,https://www.xfinity.com/corporate/customers/policies/subscriberagreement,ok
-verizon__privacy,Verizon,privacy,False,11,20161115,20261210,1,1,verified,https://www.verizon.com/about/privacy/full-privacy-policy,ok
-verizon__terms,Verizon,terms,False,11,20161229,20261210,2,2,verified,https://www.verizon.com/support/customer-agreement/ | https://www.verizon.com/about/terms-conditions/overview,ok
-att__privacy,AT&T,privacy,False,3,20211205,20231127,2,1,problem,https://about.att.com/privacy/full_privacy_policy.html,"ends_2023-11,starts_2021,thin"
-att__terms,AT&T,terms,False,6,20211230,20261205,1,1,verified,https://www.att.com/legal/terms.consumerServiceAgreement.html,starts_2021
-tmobile__privacy,T-Mobile,privacy,False,5,20181230,20220928,2,2,historical,https://www.t-mobile.com/privacy-center/our-practices/privacy-policy | https://www.t-mobile.com/responsibility/privacy/privacy-policy,"ends_2022-09,starts_2018,thin"
-tmobile__terms,T-Mobile,terms,False,0,,,1,0,problem,,no_archive_data
-spectrum__privacy,Charter / Spectrum,privacy,False,9,20181219,20261206,1,1,verified,https://www.spectrum.com/policies/privacy-policy,starts_2018
-spectrum__terms,Charter / Spectrum,terms,False,3,20190821,20210202,1,1,historical,https://www.spectrum.com/policies/residential-terms,"ends_2021-02,starts_2019,thin"
-starlink__privacy,SpaceX / Starlink,privacy,False,0,,,1,0,problem,,no_archive_data
-starlink__terms,SpaceX / Starlink,terms,False,6,20211112,20261124,2,2,verified,https://www.starlink.com/legal/documents/DOC-1400-28829-70 | https://www.starlink.com/legal,starts_2021
-tesla__privacy,Tesla,privacy,False,5,20211229,20250611,1,1,historical,https://www.tesla.com/legal/privacy,"ends_2025-06,starts_2021,thin"
-tesla__terms,Tesla,terms,False,5,20211025,20250622,1,1,historical,https://www.tesla.com/legal/terms,"ends_2025-06,starts_2021,thin"
-netflix__privacy,Netflix,privacy,False,11,20160207,20261212,1,1,verified,https://help.netflix.com/legal/privacy,ok
-netflix__terms,Netflix,terms,False,11,20160207,20261211,1,1,verified,https://help.netflix.com/legal/termsofuse,ok
-spotify__privacy,Spotify,privacy,False,11,20161109,20261212,1,1,verified,https://www.spotify.com/us/legal/privacy-policy/,ok
-spotify__terms,Spotify,terms,False,11,20161110,20261212,1,1,verified,https://www.spotify.com/us/legal/end-user-agreement/,ok
-disneyplus__privacy,Disney+,privacy,False,10,20171117,20261209,1,1,verified,https://privacy.thewaltdisneycompany.com/en/,ok
-disneyplus__terms,Disney+,terms,False,8,20191230,20261211,1,1,verified,https://www.disneyplus.com/legal/subscriber-agreement,starts_2019
-primevideo__terms,Amazon Prime Video,terms,False,10,20161231,20261124,2,1,verified,https://www.primevideo.com/help?nodeId=202095490,ok
-roblox__privacy,Roblox,privacy,False,10,20171228,20261210,2,1,verified,https://en.help.roblox.com/hc/en-us/articles/115004630823-Roblox-Privacy-and-Cookie-Policy,ok
-roblox__terms,Roblox,terms,False,10,20171228,20261209,2,1,verified,https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use,ok
-epic__privacy,Epic Games / Fortnite,privacy,False,10,20161112,20250813,4,2,problem,https://www.epicgames.com/site/en-US/privacypolicy | https://www.epicgames.com/privacypolicy,ends_2025-08
-epic__terms,Epic Games / Fortnite,terms,False,11,20161110,20260321,3,3,verified,https://legal.epicgames.com/en-US/epicgames/tos | https://www.epicgames.com/site/en-US/tos | https://www.epicgames.com/tos,ends_2026-03
-steam__privacy,Valve / Steam,privacy,False,11,20161231,20261209,1,1,verified,https://store.steampowered.com/privacy_agreement/,ok
-steam__terms,Valve / Steam,terms,False,11,20161231,20261211,1,1,verified,https://store.steampowered.com/subscriber_agreement/,ok
-uber__privacy,Uber,privacy,False,9,20161229,20261212,4,3,verified,https://www.uber.com/global/en/privacy-notice-riders-order-recipients/ | https://www.uber.com/legal/en/document/?name=privacy-notice&country=united-states&lang=en | https://www.uber.com/legal/privacy/users/en/,ok
-uber__terms,Uber,terms,False,11,20161230,20261208,4,3,verified,https://www.uber.com/us/en/legal/general-terms-of-use/ | https://www.uber.com/legal/en/document/?name=general-terms-of-use&country=united-states&lang=en | https://www.uber.com/legal/terms/us/,ok
-lyft__privacy,Lyft,privacy,False,11,20161013,20261209,1,1,verified,https://www.lyft.com/privacy,ok
-lyft__terms,Lyft,terms,False,11,20161013,20261211,1,1,verified,https://www.lyft.com/terms,ok
-doordash__privacy,DoorDash,privacy,False,8,20160629,20260510,2,2,verified,https://help.doordash.com/legal/document?type=cx-privacy-policy&region=US&locale=en-US | https://www.doordash.com/privacy/,ends_2026-05
-doordash__terms,DoorDash,terms,False,8,20170713,20260506,3,2,verified,https://help.doordash.com/legal/document?type=cx-terms-and-conditions&region=US&locale=en-US | https://www.doordash.com/terms,ends_2026-05
-airbnb__privacy,Airbnb,privacy,False,11,20161217,20261211,2,2,verified,https://www.airbnb.com/help/article/2855 | https://www.airbnb.com/terms/privacy_policy,ok
-airbnb__terms,Airbnb,terms,False,11,20161101,20261211,2,2,verified,https://www.airbnb.com/help/article/2908 | https://www.airbnb.com/terms,ok
-paypal__privacy,PayPal,privacy,False,11,20161231,20261208,2,2,verified,https://www.paypal.com/us/legalhub/privacy-full | https://www.paypal.com/us/webapps/mpp/ua/privacy-full,ok
-paypal__terms,PayPal,terms,False,11,20161231,20261128,2,2,verified,https://www.paypal.com/us/legalhub/useragreement-full | https://www.paypal.com/us/webapps/mpp/ua/useragreement-full,ok
-venmo__privacy,Venmo,privacy,False,11,20161108,20261209,1,1,verified,https://venmo.com/legal/us-privacy-policy/,ok
-venmo__terms,Venmo,terms,False,11,20161108,20261209,1,1,verified,https://venmo.com/legal/us-user-agreement/,ok
-cashapp__privacy,Cash App (Block),privacy,False,8,20190723,20260607,1,1,verified,https://cash.app/legal/us/en-us/privacy,starts_2019
-cashapp__terms,Cash App (Block),terms,False,8,20191231,20260611,1,1,verified,https://cash.app/legal/us/en-us/tos,starts_2019
-robinhood__privacy,Robinhood,privacy,False,6,20211203,20261207,1,1,verified,https://robinhood.com/us/en/support/articles/privacy-policy/,starts_2021
-robinhood__terms,Robinhood,terms,False,0,,,1,0,problem,,no_archive_data
-coinbase__privacy,Coinbase,privacy,False,11,20161231,20261112,1,1,verified,https://www.coinbase.com/legal/privacy,ok
-coinbase__terms,Coinbase,terms,False,11,20161020,20261209,2,2,verified,https://www.coinbase.com/legal/user_agreement/united_states | https://www.coinbase.com/legal/user_agreement,ok
-ebay__privacy,eBay,privacy,False,9,20181227,20261211,1,1,verified,https://www.ebay.com/help/policies/member-behaviour-policies/user-privacy-notice-privacy-policy?id=4260,starts_2018
-ebay__terms,eBay,terms,False,9,20181226,20261212,1,1,verified,https://www.ebay.com/help/policies/member-behaviour-policies/user-agreement?id=4259,starts_2018
-walmart__privacy,Walmart,privacy,False,11,20161231,20261209,3,2,verified,https://corporate.walmart.com/privacy-security/walmart-privacy-notice | https://corporate.walmart.com/privacy-security/walmart-privacy-policy,ok
-walmart__terms,Walmart,terms,False,6,20211231,20261015,1,1,verified,https://www.walmart.com/help/article/walmart-com-terms-of-use/3b75080af40340d6bbd596f116fae5a0,starts_2021
-temu__privacy,Temu,privacy,False,5,20221216,20261211,1,1,verified,https://www.temu.com/privacy-and-cookie-policy.html,"starts_2022,thin"
-temu__terms,Temu,terms,False,5,20221201,20261211,1,1,verified,https://www.temu.com/terms-of-use.html,"starts_2022,thin"
-shein__privacy,Shein,privacy,False,11,20161218,20260304,1,1,verified,https://us.shein.com/Privacy-Security-Policy-a-282.html,ends_2026-03
-shein__terms,Shein,terms,False,11,20161222,20261209,1,1,verified,https://us.shein.com/Terms-and-Conditions-a-399.html,ok
 zoom__privacy,Zoom,privacy,True,11,20161029,20261211,3,3,verified,https://www.zoom.com/en/trust/privacy/privacy-statement/ | https://explore.zoom.us/en/privacy/ | https://zoom.us/privacy,ok
 zoom__terms,Zoom,terms,True,11,20161029,20261211,3,3,verified,https://www.zoom.com/en/trust/terms/ | https://explore.zoom.us/en/terms/ | https://zoom.us/terms,ok
-adobe__privacy,Adobe,privacy,False,11,20161229,20261212,1,1,verified,https://www.adobe.com/privacy/policy.html,ok
-adobe__terms,Adobe,terms,False,11,20161230,20261211,1,1,verified,https://www.adobe.com/legal/terms.html,ok
-slack__privacy,Slack,privacy,False,11,20161107,20261211,2,2,verified,https://slack.com/trust/privacy/privacy-policy | https://slack.com/privacy-policy,ok
-slack__terms,Slack,terms,False,11,20161107,20261208,2,2,verified,https://slack.com/main-services-agreement | https://slack.com/terms-of-service,ok
-dropbox__privacy,Dropbox,privacy,False,11,20161231,20261211,1,1,verified,https://www.dropbox.com/privacy,ok
-dropbox__terms,Dropbox,terms,False,11,20161231,20261212,1,1,verified,https://www.dropbox.com/terms,ok
-grammarly__privacy,Grammarly,privacy,False,11,20161229,20260706,1,1,verified,https://www.grammarly.com/privacy-policy,ok
-grammarly__terms,Grammarly,terms,False,11,20161229,20261211,1,1,verified,https://www.grammarly.com/terms,ok
-ring__privacy,Ring (Amazon),privacy,False,8,20191214,20261129,2,2,verified,https://ring.com/privacy-notice | https://shop.ring.com/pages/privacy-notice,starts_2019
-ring__terms,Ring (Amazon),terms,False,11,20161206,20261201,2,2,verified,https://ring.com/terms | https://shop.ring.com/pages/terms,ok
-23andme__privacy,23andMe,privacy,False,6,20161126,20260706,1,1,verified,https://www.23andme.com/legal/privacy/,ok
-23andme__terms,23andMe,terms,False,5,20221231,20260706,1,1,verified,https://www.23andme.com/legal/terms-of-service/,"starts_2022,thin"
-strava__privacy,Strava,privacy,False,10,20171228,20261212,1,1,verified,https://www.strava.com/legal/privacy,ok
-strava__terms,Strava,terms,False,10,20171228,20261211,1,1,verified,https://www.strava.com/legal/terms,ok
-waze__privacy,Waze,privacy,False,11,20161225,20261209,3,2,verified,https://support.google.com/waze/answer/12075406 | https://www.waze.com/legal/privacy,ok
-waze__terms,Waze,terms,False,11,20161225,20261121,3,2,verified,https://support.google.com/waze/answer/12373727 | https://www.waze.com/legal/tos,ok
-tinder__privacy,Tinder (Match Group),privacy,False,11,20161203,20261212,3,2,redirected,https://policies.tinder.com/privacy/intl/en | https://www.gotinder.com/privacy,ok
-tinder__terms,Tinder (Match Group),terms,False,8,20161230,20231226,3,2,problem,https://policies.tinder.com/terms/us/en | https://www.gotinder.com/terms,ends_2023-12
-duolingo__privacy,Duolingo,privacy,False,11,20161220,20261208,1,1,verified,https://www.duolingo.com/privacy,ok
-duolingo__terms,Duolingo,terms,False,11,20161220,20261208,1,1,verified,https://www.duolingo.com/terms,ok

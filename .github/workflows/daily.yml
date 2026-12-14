@@ -9,7 +9,7 @@ on:
     inputs:
       new_services:
         description: "How many new services Claude should add today (0 = only update)"
-        default: "6"
+        default: "8"
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NEW_SERVICES: ${{ github.event.inputs.new_services || '6' }}
+  NEW_SERVICES: ${{ github.event.inputs.new_services || '8' }}
   CONTACT: https://github.com/${{ github.repository }}
   PYTHONUTF8: "1"
 
