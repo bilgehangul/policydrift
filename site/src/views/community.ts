@@ -5,7 +5,8 @@ import { esc } from "../util";
 type Req = { name: string; count: number };
 const slugOf = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
 
-async function fetchRequests(): Promise<{ items: Req[]; total: number } | null> {
+type Board = { items: Req[]; total: number; min_public?: number };
+async function fetchRequests(): Promise<Board | null> {
   try {
     const r = await fetch("/api/requests");
     if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) return null;
@@ -13,8 +14,13 @@ async function fetchRequests(): Promise<{ items: Req[]; total: number } | null> 
   } catch { return null; }
 }
 
-function boardHTML(items: Req[], tracked: Set<string>): string {
-  if (!items.length) return `<p class="empty" style="padding:18px 0;text-align:left">No requests on the board yet. Be the first; a name appears here once two different readers ask for it.</p>`;
+function boardHTML(b: Board, tracked: Set<string>): string {
+  const items = b.items, need = b.min_public ?? 2;
+  const waiting = Math.max(0, (b.total || 0) - items.length);
+  const waitNote = waiting
+    ? `<p class="req-wait">${waiting.toLocaleString()} more request${waiting === 1 ? " is" : "s are"} waiting for a second reader. To keep spam off this page, a name appears once ${need} different people ask for it. Every request is read and queued for analysis, shown or not.</p>`
+    : "";
+  if (!items.length) return `<p class="empty" style="padding:18px 0;text-align:left">No names on the board yet. A name appears here once ${need} different readers ask for it.</p>${waitNote}`;
   const max = Math.max(...items.map((i) => i.count));
   return `<ol class="req-board">${items.map((i) => {
     const on = tracked.has(slugOf(i.name));
@@ -22,7 +28,7 @@ function boardHTML(items: Req[], tracked: Set<string>): string {
       <span class="req-bar"><i style="width:${Math.max(4, (i.count / max) * 100)}%"></i></span>
       <span class="req-n tnum">${i.count}</span>
       ${on ? "" : `<button class="chip req-plus" data-name="${esc(i.name)}" aria-label="Me too: ${esc(i.name)}">+1</button>`}</li>`;
-  }).join("")}</ol>`;
+  }).join("")}</ol>${waitNote}`;
 }
 
 function mountGiscus(box: HTMLElement) {
@@ -98,7 +104,7 @@ export async function communityView(root: HTMLElement) {
   const refresh = async () => {
     const data = await fetchRequests();
     apiOk = !!data;
-    boardBox.innerHTML = data ? boardHTML(data.items, tracked)
+    boardBox.innerHTML = data ? boardHTML(data, tracked)
       : `<p class="empty" style="text-align:left">The request board is live on the published site.</p>`;
   };
   const send = async (payload: Record<string, string>): Promise<string> => {
@@ -108,7 +114,9 @@ export async function communityView(root: HTMLElement) {
       const r = await fetch("/api/requests", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) return esc(j.error || "Couldn’t send that. Try again later.");
-      return j.counted ? `Thanks! ${esc(j.name)} now has ${j.count} request${j.count === 1 ? "" : "s"}.` : `You already asked for ${esc(j.name)}; it has ${j.count} request${j.count === 1 ? "" : "s"}.`;
+      const shown = j.count >= (j.min_public ?? 2);
+      const tail = shown ? "" : " It’s queued for analysis, and it will appear on the board once another reader asks for it too.";
+      return (j.counted ? `Thanks! ${esc(j.name)} now has ${j.count} request${j.count === 1 ? "" : "s"}.` : `You already asked for ${esc(j.name)}; it has ${j.count} request${j.count === 1 ? "" : "s"}.`) + tail;
     } catch { return "Couldn’t send that. Try again later."; }
   };
 

@@ -5,6 +5,7 @@
  * Each requester counts once per company (IP kept only as a salted hash). Names are shown publicly only
  * after REQUEST_MIN_PUBLIC distinct requesters, so a single spammer cannot put text on the page.
  * The optional note and URL are stored for the maintainer only and never returned.
+ * GET /api/requests?all=1 with 'Authorization: Bearer $REQUESTS_ADMIN_TOKEN' lists every request (for the scout job).
  * To hide an entry: SADD req:hidden <slug> in Redis.
  */
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
@@ -35,8 +36,34 @@ async function ipHash(req: Request): Promise<string> {
 const NAME_RE = /^[\p{L}\p{N}][\p{L}\p{N} .&'+\-]{0,48}$/u;
 const slugOf = (name: string) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
 
-export async function GET() {
+const ADMIN_TOKEN = process.env.REQUESTS_ADMIN_TOKEN || "";
+
+/** Maintainer view for the automated scout: every request with its count and the URLs readers suggested. */
+async function adminList() {
+  const [top, names, hidden] = await redis([["ZREVRANGE", "req:rank", 0, 499, "WITHSCORES"], ["HGETALL", "req:names"], ["SMEMBERS", "req:hidden"]]);
+  const nf = (names.result as string[]) || [];
+  const nameMap = new Map<string, string>();
+  for (let i = 0; i < nf.length; i += 2) nameMap.set(nf[i], nf[i + 1]);
+  const hid = new Set((hidden.result as string[]) || []);
+  const flat = (top.result as string[]) || [];
+  const slugs: string[] = [];
+  for (let i = 0; i < flat.length; i += 2) if (!hid.has(flat[i])) slugs.push(flat[i]);
+  const notes = slugs.length ? await redis(slugs.map((s) => ["LRANGE", `req:notes:${s}`, 0, -1])) : [];
+  const items = slugs.map((slug, k) => {
+    const urls = new Set<string>();
+    for (const raw of (notes[k]?.result as string[]) || []) { try { const u = JSON.parse(raw).url; if (u) urls.add(u); } catch { /* skip */ } }
+    return { slug, name: nameMap.get(slug) || slug, count: Number(flat[flat.indexOf(slug) + 1]) || 0, urls: [...urls] };
+  });
+  return json({ items });
+}
+
+export async function GET(req: Request) {
   if (!REDIS_URL) return json({ error: "requests not configured" }, 503);
+  const auth = req.headers.get("authorization") || "";
+  if (new URL(req.url).searchParams.has("all")) {
+    if (!ADMIN_TOKEN || auth !== `Bearer ${ADMIN_TOKEN}`) return json({ error: "forbidden" }, 403);
+    return adminList();
+  }
   const [top, names, hidden, total] = await redis([
     ["ZREVRANGE", "req:rank", 0, 59, "WITHSCORES"], ["HGETALL", "req:names"], ["SMEMBERS", "req:hidden"], ["ZCARD", "req:rank"],
   ]);
@@ -75,5 +102,5 @@ export async function POST(req: Request) {
   if (url || note) cmds.push(["RPUSH", `req:notes:${slug}`, JSON.stringify({ url, note, t: Date.now() })], ["LTRIM", `req:notes:${slug}`, -50, -1]);
   cmds.push(["ZSCORE", "req:rank", slug], ["HGET", "req:names", slug]);
   const res = await redis(cmds);
-  return json({ name: String(res[res.length - 1].result ?? name), count: Number(res[res.length - 2].result) || 1, counted: Number(added.result) === 1 });
+  return json({ name: String(res[res.length - 1].result ?? name), count: Number(res[res.length - 2].result) || 1, counted: Number(added.result) === 1, min_public: MIN_PUBLIC });
 }

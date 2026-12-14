@@ -416,3 +416,5 @@ a.btn.primary { color: var(--paper); }
 .cta-strip > div { flex: 1 1 420px; }
 .forum-gate { border: 1.5px dashed var(--ink-3); padding: 20px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .forum-gate p { margin: 0; color: var(--ink-2); font-style: italic; }
+
+.req-wait { margin: 14px 0 0; font: italic 15px/1.4 var(--serif); color: var(--ink-3); max-width: 620px; }
