@@ -122,6 +122,9 @@ class LLMClient:
         self._clients: dict[int, anthropic.Anthropic] = {}
         self.stats = {"cache_hits": 0, "calls": 0, "input_tokens": 0, "output_tokens": 0}
         self._stats_lock = threading.Lock()
+        # Spending cap for unattended runs: after this many paid calls, further misses fail fast (0 = no cap).
+        self.max_calls = int(os.getenv("LLM_MAX_CALLS", "0") or 0)
+        self._started = 0
 
     def _client(self, b: KeyBucket) -> anthropic.Anthropic:
         if b.idx not in self._clients:
@@ -146,6 +149,10 @@ class LLMClient:
                 self.stats["cache_hits"] += 1
             return json.loads(path.read_text(encoding="utf-8"))
 
+        with self._stats_lock:
+            if self.max_calls and self._started >= self.max_calls:
+                raise LLMError(f"LLM_MAX_CALLS={self.max_calls} reached; skipping {tag}")
+            self._started += 1
         est = estimate_tokens(system, user) + max_tokens // 4
         kwargs = dict(model=self.model, max_tokens=max_tokens, system=system,
                       thinking={"type": "between_tools"},

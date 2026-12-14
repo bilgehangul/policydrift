@@ -3,7 +3,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
-data/
+/data/*
+!/data/llm_cache/
 site/node_modules/
 site/dist/
 .vercel/

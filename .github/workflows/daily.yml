@@ -1,0 +1,108 @@
+# Daily run: Claude adds a few new services, then the pipeline checks every tracked document for new
+# versions, rates only what is new, rebuilds the site data and pushes. Vercel redeploys on the push.
+name: Daily update
+
+on:
+  schedule:
+    - cron: "0 9 * * *"   # 09:00 UTC, about 4-5 am US Eastern
+  workflow_dispatch:
+    inputs:
+      new_services:
+        description: "How many new services Claude should add today (0 = only update)"
+        default: "6"
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+env:
+  NEW_SERVICES: ${{ github.event.inputs.new_services || '6' }}
+  CONTACT: https://github.com/${{ github.repository }}
+  PYTHONUTF8: "1"
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+
+      - name: Install
+        run: pip install -r requirements-lock.txt
+
+      # Downloaded snapshots and Wayback listings from earlier runs. If GitHub ever evicts this cache,
+      # the run simply downloads them again (slower, same result).
+      - name: Restore pipeline cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/text
+            data/cache
+            data/plan
+            results
+          key: pipeline-${{ github.run_id }}
+          restore-keys: pipeline-
+
+      - name: Pick candidates
+        if: env.NEW_SERVICES != '0'
+        env:
+          REQUESTS_ADMIN_TOKEN: ${{ secrets.REQUESTS_ADMIN_TOKEN }}
+        run: python scripts/scout_candidates.py --n $(( NEW_SERVICES * 2 ))
+
+      - name: Claude scout adds new services
+        if: env.NEW_SERVICES != '0'
+        continue-on-error: true   # the daily update still runs if the scout has a bad day
+        timeout-minutes: 150
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Follow .github/scout/INSTRUCTIONS.md exactly. Today's target: add ${{ env.NEW_SERVICES }} new services
+            that pass the check, from scout/candidates.json. Today's date: run `date -u +%F`.
+          claude_args: >-
+            --max-turns 250
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Bash(python run.py discover:*),Bash(python run.py fetch:*),Bash(python run.py versions:*),Bash(python scripts/scout_check.py:*),Bash(date:*)"
+
+      - name: Update every document and rate new changes
+        env:
+          APIM_BASE_URL: ${{ secrets.APIM_BASE_URL }}
+          APIM_API_KEYS: ${{ secrets.APIM_API_KEYS }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_TOKENS_PER_MIN_PER_KEY: ${{ secrets.LLM_TOKENS_PER_MIN_PER_KEY }}
+          LLM_MAX_CALLS: "500"   # spending cap: about $12 at most per day
+        run: python run.py update --workers 6
+
+      - name: Commit and push
+        run: |
+          git config user.name "policy-drift-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add companies.yaml scout site/public/data site/api/_change_ids.ts site/api/_catalog.ts data/llm_cache results/update_summary.json || true
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          ADDED=$(grep -m1 '^Added:' scout/report.md 2>/dev/null | cut -c8- || true)
+          NEW=$(python -c "import json;d=json.load(open('results/update_summary.json'));print(d['new_substantive_changes'])")
+          git commit -m "Daily update $(date -u +%F): ${NEW} new rated changes${ADDED:+; added ${ADDED}}"
+          git pull --rebase -q
+          git push
+
+      - name: Save pipeline cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            data/text
+            data/cache
+            data/plan
+            results
+          key: pipeline-${{ github.run_id }}

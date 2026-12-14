@@ -1,0 +1,2 @@
+# Services the scout tried and could not add, so it does not pick them again.
+skipped: []

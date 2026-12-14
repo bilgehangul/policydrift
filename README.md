@@ -77,6 +77,23 @@ Results are cached by input, so re-running never pays twice for the same hunk. T
 - **Votes and requests:** Vercel functions (`site/api/vote.ts`, `site/api/requests.ts`) on Upstash Redis. IP addresses are salted and hashed for one-vote-per-person and rate limits, and never stored in raw form. A company request goes public only once at least two people ask for it.
 - **Forum:** giscus (GitHub Discussions), loaded only on click so no third-party script runs by default.
 
+## How it stays up to date
+
+A GitHub Actions workflow (`.github/workflows/daily.yml`) runs every day:
+
+1. **New services.** Claude Code, running in GitHub Actions, takes the most-requested services from the
+   site's request board (then a catalog of about 450 well-known services, `catalog.yaml`), finds their
+   privacy policy and terms URLs, collects their Wayback history and checks its quality. Services that fail
+   the checks (too little history, bundled regional pages, cookie walls) are skipped and recorded in
+   `scout/skipped.yaml`. Its instructions are in `.github/scout/INSTRUCTIONS.md`; each day's notes are in `scout/report.md`.
+2. **Updates.** `python run.py update` re-checks every tracked document for new versions and rates only what is
+   new. Earlier ratings come from a cache (`data/llm_cache`), so nothing is paid for twice. A spending cap stops
+   a run that would need too many new AI calls, and nothing is published unless every version pair was rated.
+3. **Publish.** The new site data is committed and Vercel redeploys.
+
+From 2027, one snapshot per quarter is kept instead of one per year, so changes within a year show up separately.
+To ask Claude for something specific, open an issue and mention `@claude` (only maintainers can trigger it).
+
 ## What a rating is, and isn't
 
 - It is an **AI judgment** under written criteria, checked against the source text. It is **not legal advice** and not a legal reading of what a clause means in court.
