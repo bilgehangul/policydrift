@@ -2,7 +2,7 @@
  * Company requests (Vercel Function). Readers suggest services to add to the analysis.
  * - GET  /api/requests                         -> top 10 { items: [{ name, count }], total }
  * - GET  /api/requests?full=1                  -> the whole public backlog
- * Names from the catalog (_catalog.json) are accepted as is; any other name needs a link.
+ * Names from the catalog (_catalog.ts) are accepted as is; any other name needs a link.
  * - POST /api/requests { name, url?, note? }   -> { name, count }
  * Each requester counts once per company (IP kept only as a salted hash). Names are shown publicly only
  * after REQUEST_MIN_PUBLIC distinct requesters, so a single spammer cannot put text on the page.
@@ -10,8 +10,7 @@
  * GET /api/requests?all=1 with 'Authorization: Bearer $REQUESTS_ADMIN_TOKEN' lists every request (for the scout job).
  * To hide an entry: SADD req:hidden <slug> in Redis.
  */
-import CATALOG from "./_catalog.json";
-const KNOWN = CATALOG as Record<string, string>;
+import { CATALOG as KNOWN } from "./_catalog.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";

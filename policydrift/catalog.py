@@ -1,6 +1,6 @@
 """Request catalog: the list of known services readers pick from (catalog.yaml).
 
-Writes site/public/data/catalog.json (for the search box) and site/api/_catalog.json (slug -> name,
+Writes site/public/data/catalog.json (for the search box) and site/api/_catalog.ts (slug -> name,
 so the request API can tell a known service from free text). A catalog entry counts as tracked when
 one of a tracked document's URLs is on its domain.
 """
@@ -72,6 +72,7 @@ def build(site_dir: Path | None = None) -> dict:
     (site / "public" / "data").mkdir(parents=True, exist_ok=True)
     (site / "public" / "data" / "catalog.json").write_text(
         json.dumps(sorted(cat, key=lambda c: c["name"].lower()), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (site / "api" / "_catalog.json").write_text(
-        json.dumps({c["slug"]: c["name"] for c in cat}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (site / "api" / "_catalog.ts").write_text(
+        "// Generated from catalog.yaml by `python run.py export-site`. Do not edit.\nexport const CATALOG: Record<string, string> = "
+        + json.dumps({c["slug"]: c["name"] for c in cat}, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     return {"services": len(cat), "tracked": sum(1 for c in cat if c["tracked"])}

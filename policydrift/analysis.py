@@ -240,7 +240,8 @@ def run(doc_ids: list[str], llm: LLMClient, workers: int = 4) -> tuple[pd.DataFr
                 log.error("pair failed: %s", e)
     cdf = pd.DataFrame([{k: v for k, v in c.items() if k != "_usage"} for c in all_changes])
     pdf = pd.DataFrame(all_pairs)
-    out = settings.results_dir
-    cdf.to_csv(out / "llm_changes.csv", index=False)
-    pdf.to_csv(out / "llm_pairs.csv", index=False)
+    from .pipeline import _merge_write
+    done = set(doc_ids)
+    _merge_write(cdf, settings.results_dir / "llm_changes.csv", done)
+    _merge_write(pdf, settings.results_dir / "llm_pairs.csv", done)
     return cdf, pdf

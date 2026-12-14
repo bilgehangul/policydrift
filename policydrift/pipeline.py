@@ -61,7 +61,7 @@ def discover(docs: list[Doc], client: WaybackClient) -> pd.DataFrame:
             snaps = [c[0] for c in cands]
             fallback_path(doc.doc_id).parent.mkdir(parents=True, exist_ok=True)
             fallback_path(doc.doc_id).write_text(
-                json.dumps({c[0].year: [asdict(x) for x in c[1:]] for c in cands}, indent=0), encoding="utf-8")
+                json.dumps({c[0].slot: [asdict(x) for x in c[1:]] for c in cands}, indent=0), encoding="utf-8")
         else:
             snaps = merge_and_thin(per_url)
         save_plan(doc.doc_id, snaps)
@@ -77,10 +77,20 @@ def discover(docs: list[Doc], client: WaybackClient) -> pd.DataFrame:
                                            snaps[-1].timestamp[:8] if snaps else ""),
         })
     settings.results_dir.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(url_rows).to_csv(settings.results_dir / "url_verification.csv", index=False)
+    done = {d.doc_id for d in docs}
     df = pd.DataFrame(doc_rows)
-    df.to_csv(settings.results_dir / "discovery.csv", index=False)
+    for new, name in ((pd.DataFrame(url_rows), "url_verification.csv"), (df, "discovery.csv")):
+        _merge_write(new, settings.results_dir / name, done)
     return df
+
+
+def _merge_write(new: pd.DataFrame, path: Path, done: set[str]) -> None:
+    """Write a per-doc table; a subset run replaces only its own docs' rows."""
+    if path.exists() and path.stat().st_size > 0:
+        old = pd.read_csv(path)
+        if "doc_id" in old.columns:
+            new = pd.concat([old[~old.doc_id.isin(done)], new], ignore_index=True)
+    new.to_csv(path, index=False)
 
 
 def coverage_flag(n: int, first: str, last: str) -> str:
@@ -173,7 +183,7 @@ def substitute_bad_snapshots(docs: list[Doc], client: WaybackClient) -> int:
             problem = _content_problem(client, doc.doc_id, s)
             if not problem:
                 continue
-            for cand in (Snapshot(**d) for d in fb.get(s.year, [])):
+            for cand in (Snapshot(**d) for d in fb.get(s.slot, fb.get(s.year, []))):
                 try:
                     if not client.raw_path(doc.doc_id, cand.timestamp).exists():
                         client.fetch(doc.doc_id, cand)

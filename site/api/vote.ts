@@ -5,12 +5,12 @@
  * - POST /api/vote { id, label }             -> { counts }   label in worse|neutral|better
  * Abuse limits: known change ids only, one vote per person per change, per-IP rate limit (IP stored only as a salted hash, never raw).
  */
-import KNOWN_IDS from "./_change_ids.json";
+import { CHANGE_IDS as KNOWN_IDS } from "./_change_ids.js";
 
 const LABELS = ["worse", "neutral", "better"] as const;
 type Label = (typeof LABELS)[number];
 const MAX_PER_HOUR = 30;
-const known = new Set<string>(KNOWN_IDS as string[]);
+const known = new Set<string>(KNOWN_IDS);
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";

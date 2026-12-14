@@ -4,6 +4,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import os
 import logging
 import random
 import threading
@@ -61,6 +62,15 @@ class Snapshot:
     @property
     def year(self) -> str:
         return self.timestamp[:4]
+
+    @property
+    def slot(self) -> str:
+        """Sampling slot: the year before settings.quarterly_from, a quarter (e.g. 2027Q2) from then on.
+        Closed slots never change, so version numbers (and the site's change ids) stay stable."""
+        y = int(self.year)
+        if y < settings.quarterly_from:
+            return self.year
+        return f"{y}Q{(int(self.timestamp[4:6]) - 1) // 3 + 1}"
 
     @property
     def archive_url(self) -> str:
@@ -134,7 +144,8 @@ class WaybackClient:
         if limit:
             params["limit"] = str(limit)
         path = self._cdx_cache_path(params)
-        if path.exists():
+        max_age_h = float(os.getenv("CDX_MAX_AGE_HOURS", "0") or 0)  # 0 = cache forever; `update` sets ~20h
+        if path.exists() and (not max_age_h or time.time() - path.stat().st_mtime < max_age_h * 3600):
             return json.loads(path.read_text(encoding="utf-8"))
         r = self._get(CDX_URL, params=params)
         if r.status_code != 200:
@@ -240,7 +251,8 @@ def merge_and_thin(rows_by_url: list[tuple[str, list[dict]]]) -> list[Snapshot]:
 
 
 def thin_yearly(rows_by_url: list[tuple[str, list[dict]]], n_candidates: int = 4) -> list[list[Snapshot]]:
-    """One slot per calendar year: candidates ordered by URL priority, then latest first.
+    """One slot per calendar year (per quarter from settings.quarterly_from): candidates ordered by
+    URL priority, then latest first.
 
     candidates[0] is the planned snapshot (latest capture of the year from the highest-priority URL
     that has one); the rest are fallbacks used only if it fails a content check.
@@ -249,7 +261,7 @@ def thin_yearly(rows_by_url: list[tuple[str, list[dict]]], n_candidates: int = 4
     for prio, (src, rows) in enumerate(rows_by_url):
         for r in rows:
             s = Snapshot(r["timestamp"], r["original"], r.get("digest", ""), src)
-            by_year.setdefault(s.year, []).append((prio, s))
+            by_year.setdefault(s.slot, []).append((prio, s))
     out = []
     for y in sorted(by_year):
         cands = sorted(by_year[y], key=lambda t: (t[0], -int(t[1].timestamp)))

@@ -39,7 +39,7 @@ def estimate_fetch(df: pd.DataFrame) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["discover", "fetch", "versions", "report", "estimate-fetch", "llm-estimate", "analyze", "export-site"])
+    ap.add_argument("command", choices=["discover", "fetch", "versions", "report", "estimate-fetch", "llm-estimate", "analyze", "export-site", "update"])
     ap.add_argument("--pilot", action="store_true", help="pilot companies only")
     ap.add_argument("--companies", nargs="*", help="company ids from companies.yaml")
     ap.add_argument("--workers", type=int, default=4, help="concurrent fetches (global rate cap still applies)")
@@ -90,6 +90,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {out}")
         return 0
 
+    if args.command == "update":
+        return update(docs, args)
+
     from policydrift import pipeline
     client = WaybackClient()
     try:
@@ -107,6 +110,56 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         print(f"HTTP requests made: {client.requests_made}", file=sys.stderr)
         client.close()
+    return 0
+
+
+def update(docs, args) -> int:
+    """Daily incremental run: refresh Wayback listings, fetch only new snapshots, rebuild versions,
+    rate only pairs the cache has not seen, then export the site. Safe to run repeatedly."""
+    import json
+    import os
+    from datetime import datetime, timezone
+
+    from policydrift import analysis, pipeline
+    from policydrift.catalog import build as build_catalog
+    from policydrift.export_site import build as export
+    from policydrift.llm_client import LLMClient
+
+    os.environ.setdefault("CDX_MAX_AGE_HOURS", "20")  # re-ask the Wayback Machine once a day
+    pairs_csv = settings.results_dir / "llm_pairs.csv"
+    before = set()
+    if pairs_csv.exists():
+        old = pd.read_csv(pairs_csv)
+        before = set(zip(old.doc_id, old.to_v))
+
+    client = WaybackClient()
+    try:
+        pipeline.discover(docs, client)
+        fetched = pipeline.fetch(docs, client, workers=args.workers)
+        vdf, _, _ = pipeline.versions(docs, client, sensitivity=False)
+    finally:
+        http = client.requests_made
+        client.close()
+
+    ids = [d.doc_id for d in docs if not d.same_as and d.doc_id not in set(args.exclude_docs)]
+    llm = LLMClient()
+    cdf, pdf = analysis.run(ids, llm, workers=args.workers)
+    new_pairs = sorted({(d, int(v)) for d, v in zip(pdf.doc_id, pdf.to_v)} - before)
+    new_changes = cdf[cdf.apply(lambda r: (r.doc_id, int(r.to_v)) in set(new_pairs), axis=1)] if len(cdf) else cdf
+    sub = new_changes[(new_changes.is_substantive == True) & (new_changes.grounded != False)] if len(new_changes) else new_changes  # noqa: E712
+
+    site = export()
+    cat = build_catalog()
+    summary = {
+        "ran_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "documents": len(ids), "http_requests": http, "fetch": fetched,
+        "new_versions": [{"doc_id": d, "to_v": v} for d, v in new_pairs],
+        "new_substantive_changes": int(len(sub)),
+        "new_by_impact": sub.impact.value_counts().to_dict() if len(sub) else {},
+        "llm": llm.stats, "site": site, "catalog": cat,
+    }
+    (settings.results_dir / "update_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
+    print(json.dumps({k: summary[k] for k in ("new_versions", "new_substantive_changes", "new_by_impact", "llm")}, indent=2, default=str))
     return 0
 
 
