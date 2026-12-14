@@ -5,7 +5,7 @@ import { servicesView } from "./views/services";
 import { companyView } from "./views/company";
 import { methodologyView } from "./views/methodology";
 import { aboutView } from "./views/about";
-import { communityView } from "./views/community";
+import { communityView, requestsView } from "./views/community";
 import { tip } from "./components/charts";
 
 const app = document.getElementById("app")!;
@@ -48,6 +48,7 @@ async function route() {
     }
     else if (parts[0] === "methodology" || (parts[0] === "about" && parts[1] === "how-it-works")) { document.title = "How it works · Policy Drift"; await methodologyView(app); }
     else if (parts[0] === "about") { document.title = "About · Policy Drift"; await aboutView(app); }
+    else if (parts[0] === "community" && parts[1] === "requests") { document.title = "Request backlog · Policy Drift"; await requestsView(app); }
     else if (parts[0] === "community") { document.title = "Community · Policy Drift"; await communityView(app); }
     else app.innerHTML = `<div class="wrap empty">Page not found. <a href="#/">Go home</a></div>`;
   } catch (e) {

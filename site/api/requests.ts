@@ -1,6 +1,8 @@
 /**
  * Company requests (Vercel Function). Readers suggest services to add to the analysis.
- * - GET  /api/requests                         -> { items: [{ name, count }], total }
+ * - GET  /api/requests                         -> top 10 { items: [{ name, count }], total }
+ * - GET  /api/requests?full=1                  -> the whole public backlog
+ * Names from the catalog (_catalog.json) are accepted as is; any other name needs a link.
  * - POST /api/requests { name, url?, note? }   -> { name, count }
  * Each requester counts once per company (IP kept only as a salted hash). Names are shown publicly only
  * after REQUEST_MIN_PUBLIC distinct requesters, so a single spammer cannot put text on the page.
@@ -8,10 +10,13 @@
  * GET /api/requests?all=1 with 'Authorization: Bearer $REQUESTS_ADMIN_TOKEN' lists every request (for the scout job).
  * To hide an entry: SADD req:hidden <slug> in Redis.
  */
+import CATALOG from "./_catalog.json";
+const KNOWN = CATALOG as Record<string, string>;
+
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
 const SALT = process.env.VOTE_SALT || "policy-drift";
-const MIN_PUBLIC = Number(process.env.REQUEST_MIN_PUBLIC || 2);
+const MIN_PUBLIC = Number(process.env.REQUEST_MIN_PUBLIC || 1);
 const MAX_PER_HOUR = 10;
 
 const json = (body: unknown, status = 200) =>
@@ -64,8 +69,9 @@ export async function GET(req: Request) {
     if (!ADMIN_TOKEN || auth !== `Bearer ${ADMIN_TOKEN}`) return json({ error: "forbidden" }, 403);
     return adminList();
   }
+  const full = new URL(req.url).searchParams.has("full");
   const [top, names, hidden, total] = await redis([
-    ["ZREVRANGE", "req:rank", 0, 59, "WITHSCORES"], ["HGETALL", "req:names"], ["SMEMBERS", "req:hidden"], ["ZCARD", "req:rank"],
+    ["ZREVRANGE", "req:rank", 0, full ? 999 : 59, "WITHSCORES"], ["HGETALL", "req:names"], ["SMEMBERS", "req:hidden"], ["ZCARD", "req:rank"],
   ]);
   const nameMap = new Map<string, string>();
   const nf = (names.result as string[]) || [];
@@ -77,7 +83,7 @@ export async function GET(req: Request) {
     const slug = flat[i], count = Number(flat[i + 1]);
     if (count >= MIN_PUBLIC && !hid.has(slug) && nameMap.has(slug)) items.push({ name: nameMap.get(slug)!, count });
   }
-  return json({ items: items.slice(0, 30), total: Number(total.result) || 0, min_public: MIN_PUBLIC });
+  return json({ items: full ? items : items.slice(0, 10), total: Number(total.result) || 0, min_public: MIN_PUBLIC });
 }
 
 export async function POST(req: Request) {
@@ -88,7 +94,10 @@ export async function POST(req: Request) {
   if (!NAME_RE.test(name)) return json({ error: "Use 1–49 letters, numbers, spaces or . & ' + -" }, 400);
   const slug = slugOf(name);
   if (slug.length < 2) return json({ error: "Name too short" }, 400);
-  const url = typeof body.url === "string" && /^https?:\/\/\S{3,300}$/.test(body.url.trim()) ? body.url.trim() : "";
+  const url = typeof body.url === "string" && /^https?:\/\/[^\s/]+\.[^\s]{2,300}$/.test(body.url.trim()) ? body.url.trim() : "";
+  const known = Object.prototype.hasOwnProperty.call(KNOWN, slug);
+  if (!known && !url) return json({ error: "That service isn’t in our list yet. Add a link to its website or privacy policy so we can find it." }, 400);
+  const display = known ? KNOWN[slug] : name;
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
 
   const who = await ipHash(req);
@@ -97,10 +106,10 @@ export async function POST(req: Request) {
   if (Number(count.result) > MAX_PER_HOUR) return json({ error: "Too many requests this hour; try later." }, 429);
 
   const [added] = await redis([["SADD", `req:who:${slug}`, who]]);
-  const cmds: (string | number)[][] = [["HSETNX", "req:names", slug, name]];
+  const cmds: (string | number)[][] = [["HSETNX", "req:names", slug, display]];
   if (Number(added.result) === 1) cmds.push(["ZINCRBY", "req:rank", 1, slug]);
   if (url || note) cmds.push(["RPUSH", `req:notes:${slug}`, JSON.stringify({ url, note, t: Date.now() })], ["LTRIM", `req:notes:${slug}`, -50, -1]);
   cmds.push(["ZSCORE", "req:rank", slug], ["HGET", "req:names", slug]);
   const res = await redis(cmds);
-  return json({ name: String(res[res.length - 1].result ?? name), count: Number(res[res.length - 2].result) || 1, counted: Number(added.result) === 1, min_public: MIN_PUBLIC });
+  return json({ name: String(res[res.length - 1].result ?? display), count: Number(res[res.length - 2].result) || 1, counted: Number(added.result) === 1, min_public: MIN_PUBLIC });
 }

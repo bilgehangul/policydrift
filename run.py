@@ -78,7 +78,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "export-site":
         from policydrift.export_site import build as export
+        from policydrift.catalog import build as build_catalog
         print(export())
+        print("catalog:", build_catalog())
         return 0
 
     if args.command == "report":

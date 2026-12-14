@@ -406,7 +406,8 @@ a.btn.primary { color: var(--paper); }
 .req-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: r; }
 .req-board li { display: grid; grid-template-columns: minmax(120px, 190px) 1fr auto auto; gap: 10px; align-items: center; counter-increment: r; }
 .req-name { font: 700 16px/1.2 var(--label); }
-.req-name::before { content: counter(r) ". "; color: var(--ink-3); }
+.req-rank { color: var(--ink-3); }
+.req-name a { color: inherit; }
 .req-tag { font: 700 11px var(--label); text-transform: uppercase; letter-spacing: .1em; color: var(--better-ink); border: 1.5px solid currentColor; padding: 1px 5px; margin-left: 4px; }
 .req-bar { height: 12px; background: var(--paper-2); }
 .req-bar i { display: block; height: 100%; background: var(--ink); }
@@ -418,3 +419,11 @@ a.btn.primary { color: var(--paper); }
 .forum-gate p { margin: 0; color: var(--ink-2); font-style: italic; }
 
 .req-wait { margin: 14px 0 0; font: italic 15px/1.4 var(--serif); color: var(--ink-3); max-width: 620px; }
+.combo { position: relative; }
+.combo-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 2px); margin: 0; padding: 4px 0; list-style: none; background: var(--card); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); max-height: 320px; overflow: auto; }
+.combo-list li { padding: 8px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font: 16px var(--serif); }
+.combo-list li small { font: 500 12px var(--label); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.combo-list li[aria-selected="true"], .combo-list li:hover { background: var(--paper-2); }
+.combo-list .combo-new { font-style: italic; color: var(--ink-2); border-top: 1px dashed var(--ink-3); }
+.req-more { margin: 14px 0 0; font: 700 14px var(--label); text-transform: uppercase; letter-spacing: .08em; }
+.req-board.backlog { margin-top: 12px; }
