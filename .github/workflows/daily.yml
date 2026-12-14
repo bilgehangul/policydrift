@@ -9,7 +9,7 @@ on:
     inputs:
       new_services:
         description: "How many new services Claude should add today (0 = only update)"
-        default: "0"
+        default: "8"
 
 permissions:
   contents: write
