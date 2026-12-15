@@ -4,7 +4,7 @@
 
 Policy Drift tracks how the privacy policies and terms of service of 60 large companies changed from 2016 to 2026. It reads archived copies of each document, finds every sentence that was added, removed or rewritten, and rates whether each change is better or worse for the people who use the service.
 
-<!-- Live site: add the Vercel link here once the domain is final -->
+**Live site: [policydrift.vercel.app](https://policydrift.vercel.app)**
 
 | | |
 |---|---|
@@ -124,7 +124,7 @@ To add a company, add an entry to `companies.yaml` with its policy and terms URL
 
 ## Citing Policy Drift
 
-Citation isn't required to read the site or share a link. If you use the data, the figures or the method in a paper, article, report or product, please cite it:
+Citation isn't required to read the site or share a link. If you use the data or figures, the CC BY 4.0 license requires credit; if you build on the method, please cite it too:
 
 > Gul, B. (2026). *Policy Drift: How privacy policies and terms of service changed, 2016–2026.* https://github.com/bilgehangul/policydrift
 
@@ -141,6 +141,12 @@ Citation isn't required to read the site or share a link. If you use the data, t
 Please include the access date. The data is regenerated as companies update their policies.
 
 Quotes on the site are short excerpts from the companies' own public documents, used for commentary. The documents remain their owners' property. The archived copies are served by the Internet Archive.
+
+## License
+
+- **Code:** [MIT](LICENSE). Use, change and redistribute it freely; keep the copyright notice.
+- **Data** (ratings, summaries, version listings, statistics): [CC BY 4.0](LICENSE-DATA.md). Free for any use, including commercial, **with credit** (the citation above works).
+- **Not covered:** the quoted policy text belongs to the companies, and their names and logos are their trademarks.
 
 ## About
 

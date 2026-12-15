@@ -59,8 +59,8 @@ Goal: see at a glance *what* changed for a service over time, not just how long 
   colors accessible, and include a table view for screen readers.
 
 ### F. Smaller items still open
-- Add the live link (https://policydrift.vercel.app) to the README.
-- License for code and data: proposed MIT (code) + CC BY 4.0 (data); waiting for the owner's decision.
+- ~~Add the live link to the README.~~ Done 2026-12-15.
+- ~~License~~: MIT (code) + CC BY 4.0 (data), added 2026-12-15.
 - Re-enable the schedule only after one manual "add services" run and one manual "refresh" run pass.
 
 ## Order of work on Wednesday
