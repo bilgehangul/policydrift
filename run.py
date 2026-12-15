@@ -143,7 +143,7 @@ def update(docs, args) -> int:
 
     ids = [d.doc_id for d in docs if not d.same_as and d.doc_id not in set(args.exclude_docs)]
     llm = LLMClient()
-    expected = sum(len(analysis.pairs_for(d)) for d in ids)
+    expected = sum(1 for d in ids for _ in analysis.pairs_for(d))
     cdf, pdf = analysis.run(ids, llm, workers=args.workers)
     missing = expected - len(pdf)
     if missing > 3:  # e.g. the LLM_MAX_CALLS cap was hit: never publish a site with changes missing
