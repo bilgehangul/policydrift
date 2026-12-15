@@ -3,8 +3,9 @@
 name: Daily update
 
 on:
-  schedule:
-    - cron: "0 9 * * *"   # 09:00 UTC, about 4-5 am US Eastern
+  # Schedule paused until the rework in PLAN.md is done (manual runs still work).
+  # schedule:
+  #   - cron: "0 9 * * *"   # 09:00 UTC, about 4-5 am US Eastern
   workflow_dispatch:
     inputs:
       new_services:
