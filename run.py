@@ -145,10 +145,11 @@ def update(docs, args) -> int:
     llm = LLMClient()
     expected = sum(1 for d in ids for _ in analysis.pairs_for(d))
     cdf, pdf = analysis.run(ids, llm, workers=args.workers)
-    missing = expected - len(pdf)
-    if missing > 3:  # e.g. the LLM_MAX_CALLS cap was hit: never publish a site with changes missing
-        print(f"ERROR: {missing} of {expected} version pairs could not be rated (LLM stats {llm.stats}); "
-              "not exporting the site. Check the log, raise LLM_MAX_CALLS if this was expected.", file=sys.stderr)
+    for f in analysis.run.failed:
+        print(f"FAILED PAIR: {f}", file=sys.stderr)
+    if analysis.run.failed:  # e.g. the LLM_MAX_CALLS cap was hit: never publish a site with changes missing
+        print(f"ERROR: {len(analysis.run.failed)} of {expected} version pairs could not be rated and have no earlier "
+              f"rating (LLM stats {llm.stats}); not exporting the site. The ratings made so far are cached.", file=sys.stderr)
         return 2
     new_pairs = sorted({(d, int(v)) for d, v in zip(pdf.doc_id, pdf.to_v)} - before)
     new_changes = cdf[cdf.apply(lambda r: (r.doc_id, int(r.to_v)) in set(new_pairs), axis=1)] if len(cdf) else cdf

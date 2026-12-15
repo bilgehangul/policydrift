@@ -228,20 +228,53 @@ def analyze_pair(llm: LLMClient, doc_id: str, i: int, ts_a: str, a: str, j: int,
 
 
 def run(doc_ids: list[str], llm: LLMClient, workers: int = 4) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Rate every version pair (cached pairs cost nothing). Failed pairs are retried once, one at a time;
+    a pair that still fails keeps its previous rating if the versions are unchanged. `run.failed` lists the rest."""
     jobs = [(d, *p) for d in doc_ids for p in pairs_for(d)]
-    all_changes, all_pairs = [], []
+    all_changes, all_pairs, failed = [], [], []
+
+    def collect(job, fut):
+        try:
+            ch, pr = fut.result()
+            all_changes.extend(ch)
+            all_pairs.append(pr)
+        except Exception as e:  # noqa: BLE001  one bad pair must not stop the run
+            failed.append((job, f"{type(e).__name__}: {e}"))
+
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        for fut in [ex.submit(analyze_pair, llm, *job) for job in jobs]:
-            try:
-                ch, pr = fut.result()
-                all_changes += ch
-                all_pairs.append(pr)
-            except LLMError as e:
-                log.error("pair failed: %s", e)
-    cdf = pd.DataFrame([{k: v for k, v in c.items() if k != "_usage"} for c in all_changes])
-    pdf = pd.DataFrame(all_pairs)
+        futs = [(job, ex.submit(analyze_pair, llm, *job)) for job in jobs]
+        for job, fut in futs:
+            collect(job, fut)
+    retry, failed = failed, []
+    for job, err in retry:
+        log.warning("retrying %s v%s-v%s after: %s", job[0], job[1], job[4], err)
+        with ThreadPoolExecutor(max_workers=1) as ex:
+            collect(job, ex.submit(analyze_pair, llm, *job))
+
+    old_c = pd.read_csv(settings.results_dir / "llm_changes.csv") if (settings.results_dir / "llm_changes.csv").exists() else None
+    old_p = pd.read_csv(settings.results_dir / "llm_pairs.csv") if (settings.results_dir / "llm_pairs.csv").exists() else None
+    kept_c, kept_p, still = [], [], []
+    for job, err in failed:
+        d, i, ts_a, _, j, ts_b, _ = job
+        def same(df):
+            return (df.doc_id == d) & (df.from_v == i) & (df.to_v == j) & (df.from_ts.astype(str) == str(ts_a)) & (df.to_ts.astype(str) == str(ts_b))
+        if old_p is not None and same(old_p).any():
+            kept_p.append(old_p[same(old_p)])
+            if old_c is not None:
+                kept_c.append(old_c[same(old_c)])
+            log.error("pair failed, kept previous rating: %s v%d-v%d: %s", d, i, j, err)
+        else:
+            still.append(f"{d} v{i}-v{j}: {err}")
+            log.error("pair failed, no previous rating: %s v%d-v%d: %s", d, i, j, err)
+    run.failed = still
+
+    cdf = pd.concat([pd.DataFrame([{k: v for k, v in c.items() if k != "_usage"} for c in all_changes]), *kept_c], ignore_index=True)
+    pdf = pd.concat([pd.DataFrame(all_pairs), *kept_p], ignore_index=True)
     from .pipeline import _merge_write
     done = set(doc_ids)
     _merge_write(cdf, settings.results_dir / "llm_changes.csv", done)
     _merge_write(pdf, settings.results_dir / "llm_pairs.csv", done)
     return cdf, pdf
+
+
+run.failed = []

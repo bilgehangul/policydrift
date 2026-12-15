@@ -50,6 +50,7 @@ jobs:
             data/text
             data/cache
             data/plan
+            data/llm_cache
             results
           key: pipeline-${{ github.run_id }}
           restore-keys: pipeline-
@@ -95,6 +96,18 @@ jobs:
           git pull --rebase -q
           git push
 
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-log-${{ github.run_id }}
+          path: |
+            data/pipeline.log
+            results/update_summary.json
+            scout/
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Save pipeline cache
         if: always()
         uses: actions/cache/save@v4
@@ -104,5 +117,6 @@ jobs:
             data/text
             data/cache
             data/plan
+            data/llm_cache
             results
           key: pipeline-${{ github.run_id }}
